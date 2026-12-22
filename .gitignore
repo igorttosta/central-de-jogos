@@ -1,0 +1,7 @@
+node_modules/
+www/
+saida/
+*.jks
+*.keystore
+.DS_Store
+.claude/
