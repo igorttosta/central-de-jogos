@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Jogo da Dica</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<script src="turma.js"></script>
+<script src="app.js" defer></script>
+<style>
+  :root{
+    --bg:#10120f; --card:#1a1d18; --line:#2b3027; --text:#f2f4ee; --muted:#959c8d;
+    --accent:#b8f05a; --accent2:#5ad1c4; --warn:#ff6b5a; --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px}
+  body{min-height:100vh;background:radial-gradient(600px 300px at 50% -80px, rgba(184,240,90,.14), transparent 70%), var(--bg)}
+  .wrap{max-width:480px;margin:0 auto;padding:24px 18px 150px}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:42px;letter-spacing:-1.5px;margin:4px 0 2px;text-align:center}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  .stepper{display:flex;align-items:center;justify-content:space-between}
+  .stepper .lbl{font-weight:600}
+  .stepper .lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  .stepper .ctrl{display:flex;align-items:center;gap:12px}
+  .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#22261f;color:var(--text);font-size:22px;cursor:pointer}
+  .stepper button:disabled{opacity:.3}
+  .stepper .val{font-family:"Bricolage Grotesque";font-size:26px;font-weight:800;min-width:56px;text-align:center}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{border:1px solid var(--line);background:#1f221c;border-radius:12px;padding:12px;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+  .opt b{display:block;font-weight:600}
+  .opt small{color:var(--muted);font-size:13px}
+  .opt.on{border-color:var(--accent);background:rgba(184,240,90,.1)}
+  .rules{color:#cfd4c7;font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+  .duo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;gap:8px}
+  .duo .t{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  .duo .ins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .duos{display:grid;gap:10px}
+  input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#22261f;color:var(--text);font:inherit}
+  input:focus{outline:none;border-color:var(--accent)}
+  .cta{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+  .cta .in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+  .btn{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--accent);color:#142000}
+  .btn.ghost{background:#22261f;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .err{color:var(--warn);font-size:14px;text-align:center;min-height:18px}
+  .gate{text-align:center;padding:26px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .gate .rd{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1.5px}
+  .gate .duoName{font-family:"Bricolage Grotesque";font-size:20px;font-weight:700;margin-top:6px;color:var(--accent2)}
+  .gate .giver{font-family:"Bricolage Grotesque";font-weight:800;font-size:38px;margin-top:14px;word-break:break-word}
+  .gate .role{color:var(--muted);font-size:14px}
+  .gate .guesser{font-weight:700;font-size:22px;margin-top:12px}
+  .gate .warn{margin-top:16px;font-size:14px;background:rgba(255,107,90,.1);color:#ffb0a6;padding:10px;border-radius:10px}
+  .score{display:grid;gap:6px;margin-top:14px}
+  .srow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .srow .pos{font-family:"Bricolage Grotesque";font-weight:800;color:var(--muted);width:22px}
+  .srow .nm{font-weight:600;flex:1}
+  .srow .pts{font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;color:var(--accent)}
+  .srow.cur{border-color:var(--accent2)}
+  .srow.win{border-color:var(--accent);background:rgba(184,240,90,.08)}
+  .timer{text-align:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:64px;letter-spacing:-2px;line-height:1;margin:4px 0}
+  .timer.low{color:var(--warn)}
+  .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+  .bar i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+  .bar.low i{background:var(--warn)}
+  .who{text-align:center;color:var(--muted);font-size:14px;margin-bottom:12px}
+  .who b{color:var(--text)}
+  .words{display:grid;gap:8px}
+  .w{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:15px 16px;font:inherit;color:var(--text);cursor:pointer;text-align:left}
+  .w span{font-family:"Bricolage Grotesque";font-weight:700;font-size:24px}
+  .w em{font-style:normal;font-size:20px;opacity:.35}
+  .w.ok{border-color:var(--accent);background:rgba(184,240,90,.12)}
+  .w.ok span{color:var(--accent)}
+  .w.ok em{opacity:1}
+  .wr{display:grid;grid-template-columns:1fr 58px;gap:8px}
+  .x{border:1px solid var(--line);background:var(--card);border-radius:14px;color:var(--muted);font-size:22px;font-weight:700;cursor:pointer}
+  .w.bad{border-color:var(--warn);background:rgba(255,107,90,.12)}
+  .w.bad span{color:var(--warn);text-decoration:line-through}
+  .w.bad em{opacity:0}
+  .x.on{background:var(--warn);border-color:var(--warn);color:#2a0600}
+  .hits{text-align:center;color:var(--muted);margin-top:10px;font-size:14px}
+  .big{font-family:"Bricolage Grotesque";font-weight:800;font-size:56px;text-align:center;color:var(--accent);line-height:1}
+  .center{text-align:center}
+  .hint{color:var(--muted);font-size:13px;text-align:center;margin:8px 0}
+  .hidden{display:none!important}
+
+  .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .wrap{padding-top:52px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="scrConfig">
+    <h1>Jogo da <span>Dica</span></h1>
+    <p class="sub">Uma palavra de dica. Sete palavras pra acertar. Contra o relógio.</p>
+
+    <h2>Partida</h2>
+    <div class="card">
+      <div class="stepper"><div class="lbl">Duplas<small>de 2 a 10</small></div>
+        <div class="ctrl"><button id="dMinus">−</button><span class="val" id="dVal">2</span><button id="dPlus">+</button></div></div>
+      <div class="sep"></div>
+      <div class="stepper"><div class="lbl">Tempo por vez<small>de 1 a 2 minutos</small></div>
+        <div class="ctrl"><button id="tMinus">−</button><span class="val" id="tVal">1:30</span><button id="tPlus">+</button></div></div>
+      <div class="sep"></div>
+      <div class="stepper"><div class="lbl">Rodadas<small id="rInfo"></small></div>
+        <div class="ctrl"><button id="rMinus">−</button><span class="val" id="rVal">2</span><button id="rPlus">+</button></div></div>
+    </div>
+
+    <h2>Nível das palavras</h2>
+    <div class="seg" id="lvlSeg">
+      <button class="opt" data-v="facil"><b>Fácil</b><small>casa, banana, praia</small></button>
+      <button class="opt" data-v="medio"><b>Médio</b><small>bússola, farol, saudade</small></button>
+      <button class="opt" data-v="dificil"><b>Difícil</b><small>paradoxo, epifania</small></button>
+      <button class="opt" data-v="misto"><b>Misto</b><small>Um pouco de cada</small></button>
+      <button class="opt" data-v="pokemontodos"><b>Pokémon</b><small>Todas as gerações</small></button>
+    </div>
+
+    <h2>Regras</h2>
+    <div class="card">
+      <ul class="rules">
+        <li>Cada carta tem 7 palavras. Quem dá a dica fala <b>uma palavra só</b> por vez.</li>
+        <li>Não vale falar a própria palavra, parte dela, fazer gestos ou mímica.</li>
+        <li>Pode dar várias dicas para a mesma palavra e pular para outra quando quiser.</li>
+        <li>Quem dá as dicas toca na palavra quando a dupla acertar. Cada acerto vale 1 ponto.</li>
+        <li>Marcou as 7? Aparece <b>outra carta</b>, até o tempo acabar.</li>
+        <li>Se alguém falar palavra composta ou quebrar uma regra, toque no <b>✕</b> ao lado: a palavra fica vermelha e é anulada (não vale ponto).</li>
+        <li>Na mesma rodada a dupla troca de função, e os pontos das duas vezes somam.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="scrNames" class="hidden">
+    <h1>As <span>duplas</span></h1>
+    <div class="seg" id="pairSeg" style="margin-bottom:8px">
+      <button class="opt" data-v="fixo"><b>Duplas definidas</b><small>Vocês escolhem</small></button>
+      <button class="opt" data-v="sorteio"><b>Sortear duplas</b><small>O jogo forma</small></button>
+    </div>
+    <p class="hint" id="pairHint"></p>
+    <div class="duos" id="duos"></div>
+  </section>
+
+  <section id="scrDraw" class="hidden">
+    <h1>Duplas <span>sorteadas</span></h1>
+    <p class="sub">Quem está à esquerda começa dando as dicas.</p>
+    <div class="score" id="drawList"></div>
+  </section>
+
+  <section id="scrGate" class="hidden">
+    <div class="gate">
+      <div class="rd" id="gRound"></div>
+      <div class="duoName" id="gDuo"></div>
+      <div class="giver" id="gGiver"></div>
+      <div class="role">dá as dicas</div>
+      <div class="guesser" id="gGuesser"></div>
+      <div class="role">adivinha</div>
+      <div class="warn" id="gWarn"></div>
+    </div>
+    <h2>Placar</h2>
+    <div class="score" id="gScore"></div>
+  </section>
+
+  <section id="scrPlay" class="hidden">
+    <div class="timer" id="pTimer">1:30</div>
+    <div class="bar" id="pBarW"><i id="pBar"></i></div>
+    <div class="who" id="pWho"></div>
+    <div class="words" id="pWords"></div>
+    <div class="hits" id="pHits"></div>
+  </section>
+
+  <section id="scrTurnEnd" class="hidden">
+    <h1 id="eTitle">Tempo <span>esgotado</span></h1>
+    <p class="sub" id="eSub"></p>
+    <div class="big" id="eBig">0</div>
+    <p class="hint" id="eSub2" style="color:var(--warn)"></p>
+    <p class="hint">Errou algum toque? Corrija: palavra = acerto, ✕ = anulada.</p>
+    <div class="words" id="eWords"></div>
+  </section>
+
+  <section id="scrFinal" class="hidden">
+    <h1>Fim de <span>jogo</span></h1>
+    <p class="sub" id="fSub"></p>
+    <div class="score" id="fScore"></div>
+  </section>
+</div>
+
+<div class="cta"><div class="in" id="cta"></div></div>
+
+<script>
+/* ---------- PALAVRAS ---------- */
+const RAW = {
+facil:`casa carro bola gato cachorro mesa cadeira janela porta sol lua estrela chuva praia mar rio montanha árvore flor fruta banana maçã laranja uva melancia abacaxi morango pão leite queijo ovo arroz feijão café bolo pizza sorvete chocolate suco água copo prato garfo faca colher panela fogão geladeira cama travesseiro cobertor sofá televisão celular computador livro caderno lápis caneta borracha mochila escola professor aluno médico hospital farmácia remédio dente escova sabonete toalha banho chuveiro espelho cabelo olho nariz boca orelha mão pé perna braço barriga coração sapato meia camisa calça vestido chapéu óculos relógio anel colar bolsa dinheiro carteira chave cadeado ônibus trem avião barco bicicleta moto caminhão estrada ponte cidade rua parque jardim piscina futebol peixe pássaro galinha vaca porco cavalo macaco leão tigre elefante girafa zebra coelho rato sapo cobra tartaruga borboleta abelha formiga aranha mosquito festa aniversário presente vela balão música violão piano tambor dança filme cinema palhaço circo jogo boneca brinquedo pipa praça igreja mercado padaria fazenda trator neve frio calor vento nuvem fogo fumaça luz lâmpada tesoura papel cola caixa sacola garrafa lata vidro pedra areia terra folha semente tomate alface cenoura batata cebola alho milho pipoca biscoito mel açúcar sal pimenta manteiga sanduíche hambúrguer salsicha frango carne sopa macarrão bebê vovó família amigo irmão cozinha banheiro quarto sala telhado parede chão tapete cortina vassoura balde lixo sino apito boné jaqueta pijama tênis mamão limão coco pera manga pêssego cereja picolé pirulito bala chiclete`,
+medio:`bússola farol pirâmide vulcão deserto oásis geleira caverna cachoeira tempestade relâmpago terremoto furacão eclipse cometa planeta galáxia satélite foguete astronauta telescópio microscópio laboratório cientista invenção máquina engrenagem motor bateria antena radar sinal mensagem carta envelope selo correio jornal revista notícia entrevista reportagem eleição prefeito juiz advogado tribunal prisão polícia ladrão detetive pista mistério segredo tesouro mapa pirata navio âncora marinheiro capitão soldado exército guerra paz bandeira hino castelo rei rainha príncipe coroa trono dragão bruxa feitiço varinha fantasma vampiro múmia esqueleto caveira cemitério abóbora máscara fantasia carnaval desfile samba fogos natal páscoa batismo casamento noiva aliança viagem passaporte bagagem hotel turista museu escultura pintura pincel tinta moldura galeria orquestra maestro sinfonia microfone palco plateia aplauso ingresso bilheteria campeonato medalha troféu torcida árbitro goleiro pênalti escanteio maratona academia esteira dieta vitamina proteína vacina enfermeiro cirurgia ambulância termômetro febre gripe alergia espirro tosse curativo muleta dentista aparelho sorriso careta cócegas soluço bocejo sonho pesadelo insônia preguiça saudade ciúme vergonha orgulho coragem medo raiva alegria tristeza surpresa promessa mentira verdade desculpa elogio fofoca boato piada charada enigma labirinto xadrez dominó baralho dado roleta loteria aposta sorte azar superstição horóscopo signo destino calendário feriado madrugada amanhecer crepúsculo horizonte paisagem fotografia câmera vídeo internet senha aplicativo teclado impressora tomada fio ventilador aquecedor chaminé lareira sótão porão garagem varanda quintal escada elevador corredor vizinho condomínio porteiro aluguel mudança ferramenta martelo prego parafuso serrote alicate régua compasso calculadora equação fração porcentagem orçamento salário imposto banco empréstimo cofre moeda troco desconto promoção vitrine costureira agulha botão zíper bordado tricô cachecol luva capa bota sandália chinelo uniforme gravata terno`,
+dificil:`efêmero paradoxo nostalgia utopia dilema hipótese metáfora ironia sarcasmo eufemismo hipérbole analogia antítese dicotomia ambiguidade burocracia democracia monarquia anarquia ditadura soberania diplomacia propaganda inflação recessão monopólio capitalismo filosofia psicologia sociologia antropologia arqueologia astronomia astrologia mitologia teologia genealogia caligrafia tipografia cartografia ortografia gramática sintaxe dialeto sotaque idioma tradução legenda prólogo epílogo enredo protagonista antagonista tragédia comédia sátira paródia fábula lenda epopeia soneto estrofe cordel crônica biografia autobiografia manifesto constituição jurisprudência testamento herança inventário cartório escritura procuração álibi veredito réu testemunha jurado sentença liminar fiança extradição asilo exílio diáspora migração fronteira território latitude longitude hemisfério equador trópico meridiano órbita gravidade magnetismo eletricidade átomo molécula partícula entropia relatividade fotossíntese evolução mutação genética cromossomo bactéria fungo parasita simbiose ecossistema biodiversidade extinção fóssil sedimento erosão aquífero estalactite magma arquipélago península istmo estreito estuário manguezal cerrado caatinga pampa savana tundra monção miragem aurora solstício equinócio nebulosa constelação supernova asteroide meteoro ampulheta astrolábio sextante alquimia elixir panaceia placebo anestesia autópsia diagnóstico prognóstico sintoma epidemia pandemia quarentena imunidade metabolismo adrenalina hormônio neurônio sinapse intuição empatia resiliência perseverança procrastinação melancolia euforia apatia ansiedade altruísmo egoísmo narcisismo hedonismo estoicismo ceticismo niilismo pragmatismo idealismo romantismo barroco renascimento iluminismo modernismo vanguarda mosaico afresco vitral gárgula catedral basílica mosteiro claustro abadia obelisco mausoléu sarcófago hieróglifo papiro pergaminho manuscrito enciclopédia dicionário almanaque acervo relíquia artefato amuleto talismã oráculo profecia presságio epifania catarse clímax desfecho reviravolta suspense`
+};
+const PK_ALL = ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill", "Pidgey", "Pidgeotto", "Pidgeot", "Rattata", "Raticate", "Spearow", "Fearow", "Ekans", "Arbok", "Pikachu", "Raichu", "Sandshrew", "Sandslash", "Nidorina", "Nidoqueen", "Nidorino", "Nidoking", "Clefairy", "Clefable", "Vulpix", "Ninetales", "Jigglypuff", "Wigglytuff", "Zubat", "Golbat", "Oddish", "Gloom", "Vileplume", "Paras", "Parasect", "Venonat", "Venomoth", "Diglett", "Dugtrio", "Meowth", "Persian", "Psyduck", "Golduck", "Mankey", "Primeape", "Growlithe", "Arcanine", "Poliwag", "Poliwhirl", "Poliwrath", "Abra", "Kadabra", "Alakazam", "Machop", "Machoke", "Machamp", "Bellsprout", "Weepinbell", "Victreebel", "Tentacool", "Tentacruel", "Geodude", "Graveler", "Golem", "Ponyta", "Rapidash", "Slowpoke", "Slowbro", "Magnemite", "Magneton", "Doduo", "Dodrio", "Seel", "Dewgong", "Grimer", "Muk", "Shellder", "Cloyster", "Gastly", "Haunter", "Gengar", "Onix", "Drowzee", "Hypno", "Krabby", "Kingler", "Voltorb", "Electrode", "Exeggcute", "Exeggutor", "Cubone", "Marowak", "Hitmonlee", "Hitmonchan", "Lickitung", "Koffing", "Weezing", "Rhyhorn", "Rhydon", "Chansey", "Tangela", "Kangaskhan", "Horsea", "Seadra", "Goldeen", "Seaking", "Staryu", "Starmie", "Scyther", "Jynx", "Electabuzz", "Magmar", "Pinsir", "Tauros", "Magikarp", "Gyarados", "Lapras", "Ditto", "Eevee", "Vaporeon", "Jolteon", "Flareon", "Porygon", "Omanyte", "Omastar", "Kabuto", "Kabutops", "Aerodactyl", "Snorlax", "Articuno", "Zapdos", "Moltres", "Dratini", "Dragonair", "Dragonite", "Mewtwo", "Mew", "Chikorita", "Bayleef", "Meganium", "Cyndaquil", "Quilava", "Typhlosion", "Totodile", "Croconaw", "Feraligatr", "Sentret", "Furret", "Hoothoot", "Noctowl", "Ledyba", "Ledian", "Spinarak", "Ariados", "Crobat", "Chinchou", "Lanturn", "Pichu", "Cleffa", "Igglybuff", "Togepi", "Togetic", "Natu", "Xatu", "Mareep", "Flaaffy", "Ampharos", "Bellossom", "Marill", "Azumarill", "Sudowoodo", "Politoed", "Hoppip", "Skiploom", "Jumpluff", "Aipom", "Sunkern", "Sunflora", "Yanma", "Wooper", "Quagsire", "Espeon", "Umbreon", "Murkrow", "Slowking", "Misdreavus", "Unown", "Wobbuffet", "Girafarig", "Pineco", "Forretress", "Dunsparce", "Gligar", "Steelix", "Snubbull", "Granbull", "Qwilfish", "Scizor", "Shuckle", "Heracross", "Sneasel", "Teddiursa", "Ursaring", "Slugma", "Magcargo", "Swinub", "Piloswine", "Corsola", "Remoraid", "Octillery", "Delibird", "Mantine", "Skarmory", "Houndour", "Houndoom", "Kingdra", "Phanpy", "Donphan", "Stantler", "Smeargle", "Tyrogue", "Hitmontop", "Smoochum", "Elekid", "Magby", "Miltank", "Blissey", "Raikou", "Entei", "Suicune", "Larvitar", "Pupitar", "Tyranitar", "Lugia", "Celebi", "Treecko", "Grovyle", "Sceptile", "Torchic", "Combusken", "Blaziken", "Mudkip", "Marshtomp", "Swampert", "Poochyena", "Mightyena", "Zigzagoon", "Linoone", "Wurmple", "Silcoon", "Beautifly", "Cascoon", "Dustox", "Lotad", "Lombre", "Ludicolo", "Seedot", "Nuzleaf", "Shiftry", "Taillow", "Swellow", "Wingull", "Pelipper", "Ralts", "Kirlia", "Gardevoir", "Surskit", "Masquerain", "Shroomish", "Breloom", "Slakoth", "Vigoroth", "Slaking", "Nincada", "Ninjask", "Shedinja", "Whismur", "Loudred", "Exploud", "Makuhita", "Hariyama", "Azurill", "Nosepass", "Skitty", "Delcatty", "Sableye", "Mawile", "Aron", "Lairon", "Aggron", "Meditite", "Medicham", "Electrike", "Manectric", "Plusle", "Minun", "Volbeat", "Illumise", "Roselia", "Gulpin", "Swalot", "Carvanha", "Sharpedo", "Wailmer", "Wailord", "Numel", "Camerupt", "Torkoal", "Spoink", "Grumpig", "Spinda", "Trapinch", "Vibrava", "Flygon", "Cacnea", "Cacturne", "Swablu", "Altaria", "Zangoose", "Seviper", "Lunatone", "Solrock", "Barboach", "Whiscash", "Corphish", "Crawdaunt", "Baltoy", "Claydol", "Lileep", "Cradily", "Anorith", "Armaldo", "Feebas", "Milotic", "Castform", "Kecleon", "Shuppet", "Banette", "Duskull", "Dusclops", "Tropius", "Chimecho", "Absol", "Wynaut", "Snorunt", "Glalie", "Spheal", "Sealeo", "Walrein", "Clamperl", "Huntail", "Gorebyss", "Relicanth", "Luvdisc", "Bagon", "Shelgon", "Salamence", "Beldum", "Metang", "Metagross", "Regirock", "Regice", "Registeel", "Latias", "Latios", "Kyogre", "Groudon", "Rayquaza", "Jirachi", "Deoxys", "Turtwig", "Grotle", "Torterra", "Chimchar", "Monferno", "Infernape", "Piplup", "Prinplup", "Empoleon", "Starly", "Staravia", "Staraptor", "Bidoof", "Bibarel", "Kricketot", "Kricketune", "Shinx", "Luxio", "Luxray", "Budew", "Roserade", "Cranidos", "Rampardos", "Shieldon", "Bastiodon", "Burmy", "Wormadam", "Mothim", "Combee", "Vespiquen", "Pachirisu", "Buizel", "Floatzel", "Cherubi", "Cherrim", "Shellos", "Gastrodon", "Ambipom", "Drifloon", "Drifblim", "Buneary", "Lopunny", "Mismagius", "Honchkrow", "Glameow", "Purugly", "Chingling", "Stunky", "Skuntank", "Bronzor", "Bronzong", "Bonsly", "Happiny", "Chatot", "Spiritomb", "Gible", "Gabite", "Garchomp", "Munchlax", "Riolu", "Lucario", "Hippopotas", "Hippowdon", "Skorupi", "Drapion", "Croagunk", "Toxicroak", "Carnivine", "Finneon", "Lumineon", "Mantyke", "Snover", "Abomasnow", "Weavile", "Magnezone", "Lickilicky", "Rhyperior", "Tangrowth", "Electivire", "Magmortar", "Togekiss", "Yanmega", "Leafeon", "Glaceon", "Gliscor", "Mamoswine", "Gallade", "Probopass", "Dusknoir", "Froslass", "Rotom", "Uxie", "Mesprit", "Azelf", "Dialga", "Palkia", "Heatran", "Regigigas", "Giratina", "Cresselia", "Phione", "Manaphy", "Darkrai", "Shaymin", "Arceus", "Victini", "Snivy", "Servine", "Serperior", "Tepig", "Pignite", "Emboar", "Oshawott", "Dewott", "Samurott", "Patrat", "Watchog", "Lillipup", "Herdier", "Stoutland", "Purrloin", "Liepard", "Pansage", "Simisage", "Pansear", "Simisear", "Panpour", "Simipour", "Munna", "Musharna", "Pidove", "Tranquill", "Unfezant", "Blitzle", "Zebstrika", "Roggenrola", "Boldore", "Gigalith", "Woobat", "Swoobat", "Drilbur", "Excadrill", "Audino", "Timburr", "Gurdurr", "Conkeldurr", "Tympole", "Palpitoad", "Seismitoad", "Throh", "Sawk", "Sewaddle", "Swadloon", "Leavanny", "Venipede", "Whirlipede", "Scolipede", "Cottonee", "Whimsicott", "Petilil", "Lilligant", "Basculin", "Sandile", "Krokorok", "Krookodile", "Darumaka", "Darmanitan", "Maractus", "Dwebble", "Crustle", "Scraggy", "Scrafty", "Sigilyph", "Yamask", "Cofagrigus", "Tirtouga", "Carracosta", "Archen", "Archeops", "Trubbish", "Garbodor", "Zorua", "Zoroark", "Minccino", "Cinccino", "Gothita", "Gothorita", "Gothitelle", "Solosis", "Duosion", "Reuniclus", "Ducklett", "Swanna", "Vanillite", "Vanillish", "Vanilluxe", "Deerling", "Sawsbuck", "Emolga", "Karrablast", "Escavalier", "Foongus", "Amoonguss", "Frillish", "Jellicent", "Alomomola", "Joltik", "Galvantula", "Ferroseed", "Ferrothorn", "Klink", "Klang", "Klinklang", "Tynamo", "Eelektrik", "Eelektross", "Elgyem", "Beheeyem", "Litwick", "Lampent", "Chandelure", "Axew", "Fraxure", "Haxorus", "Cubchoo", "Beartic", "Cryogonal", "Shelmet", "Accelgor", "Stunfisk", "Mienfoo", "Mienshao", "Druddigon", "Golett", "Golurk", "Pawniard", "Bisharp", "Bouffalant", "Rufflet", "Braviary", "Vullaby", "Mandibuzz", "Heatmor", "Durant", "Deino", "Zweilous", "Hydreigon", "Larvesta", "Volcarona", "Cobalion", "Terrakion", "Virizion", "Tornadus", "Thundurus", "Reshiram", "Zekrom", "Landorus", "Kyurem", "Keldeo", "Meloetta", "Genesect", "Chespin", "Quilladin", "Chesnaught", "Fennekin", "Braixen", "Delphox", "Froakie", "Frogadier", "Greninja", "Bunnelby", "Diggersby", "Fletchling", "Fletchinder", "Talonflame", "Scatterbug", "Spewpa", "Vivillon", "Litleo", "Pyroar", "Flabébé", "Floette", "Florges", "Skiddo", "Gogoat", "Pancham", "Pangoro", "Furfrou", "Espurr", "Meowstic", "Honedge", "Doublade", "Aegislash", "Spritzee", "Aromatisse", "Swirlix", "Slurpuff", "Inkay", "Malamar", "Binacle", "Barbaracle", "Skrelp", "Dragalge", "Clauncher", "Clawitzer", "Helioptile", "Heliolisk", "Tyrunt", "Tyrantrum", "Amaura", "Aurorus", "Sylveon", "Hawlucha", "Dedenne", "Carbink", "Goomy", "Sliggoo", "Goodra", "Klefki", "Phantump", "Trevenant", "Pumpkaboo", "Gourgeist", "Bergmite", "Avalugg", "Noibat", "Noivern", "Xerneas", "Yveltal", "Zygarde", "Diancie", "Hoopa", "Volcanion", "Rowlet", "Dartrix", "Decidueye", "Litten", "Torracat", "Incineroar", "Popplio", "Brionne", "Primarina", "Pikipek", "Trumbeak", "Toucannon", "Yungoos", "Gumshoos", "Grubbin", "Charjabug", "Vikavolt", "Crabrawler", "Crabominable", "Oricorio", "Cutiefly", "Ribombee", "Rockruff", "Lycanroc", "Wishiwashi", "Mareanie", "Toxapex", "Mudbray", "Mudsdale", "Dewpider", "Araquanid", "Fomantis", "Lurantis", "Morelull", "Shiinotic", "Salandit", "Salazzle", "Stufful", "Bewear", "Bounsweet", "Steenee", "Tsareena", "Comfey", "Oranguru", "Passimian", "Wimpod", "Golisopod", "Sandygast", "Palossand", "Pyukumuku", "Silvally", "Minior", "Komala", "Turtonator", "Togedemaru", "Mimikyu", "Bruxish", "Drampa", "Dhelmise", "Cosmog", "Cosmoem", "Solgaleo", "Lunala", "Nihilego", "Buzzwole", "Pheromosa", "Xurkitree", "Celesteela", "Kartana", "Guzzlord", "Necrozma", "Magearna", "Marshadow", "Poipole", "Naganadel", "Stakataka", "Blacephalon", "Zeraora", "Meltan", "Melmetal", "Grookey", "Thwackey", "Rillaboom", "Scorbunny", "Raboot", "Cinderace", "Sobble", "Drizzile", "Inteleon", "Skwovet", "Greedent", "Rookidee", "Corvisquire", "Corviknight", "Blipbug", "Dottler", "Orbeetle", "Nickit", "Thievul", "Gossifleur", "Eldegoss", "Wooloo", "Dubwool", "Chewtle", "Drednaw", "Yamper", "Boltund", "Rolycoly", "Carkol", "Coalossal", "Applin", "Flapple", "Appletun", "Silicobra", "Sandaconda", "Cramorant", "Arrokuda", "Barraskewda", "Toxel", "Toxtricity", "Sizzlipede", "Centiskorch", "Clobbopus", "Grapploct", "Sinistea", "Polteageist", "Hatenna", "Hattrem", "Hatterene", "Impidimp", "Morgrem", "Grimmsnarl", "Obstagoon", "Perrserker", "Cursola", "Runerigus", "Milcery", "Alcremie", "Falinks", "Pincurchin", "Snom", "Frosmoth", "Stonjourner", "Eiscue", "Indeedee", "Morpeko", "Cufant", "Copperajah", "Dracozolt", "Arctozolt", "Dracovish", "Arctovish", "Duraludon", "Dreepy", "Drakloak", "Dragapult", "Zacian", "Zamazenta", "Eternatus", "Kubfu", "Urshifu", "Zarude", "Regieleki", "Regidrago", "Glastrier", "Spectrier", "Calyrex", "Wyrdeer", "Kleavor", "Ursaluna", "Basculegion", "Sneasler", "Overqwil", "Enamorus", "Sprigatito", "Floragato", "Meowscarada", "Fuecoco", "Crocalor", "Skeledirge", "Quaxly", "Quaxwell", "Quaquaval", "Lechonk", "Oinkologne", "Tarountula", "Spidops", "Nymble", "Lokix", "Pawmi", "Pawmo", "Pawmot", "Tandemaus", "Maushold", "Fidough", "Dachsbun", "Smoliv", "Dolliv", "Arboliva", "Squawkabilly", "Nacli", "Naclstack", "Garganacl", "Charcadet", "Armarouge", "Ceruledge", "Tadbulb", "Bellibolt", "Wattrel", "Kilowattrel", "Maschiff", "Mabosstiff", "Shroodle", "Grafaiai", "Bramblin", "Brambleghast", "Toedscool", "Toedscruel", "Klawf", "Capsakid", "Scovillain", "Rellor", "Rabsca", "Flittle", "Espathra", "Tinkatink", "Tinkatuff", "Tinkaton", "Wiglett", "Wugtrio", "Bombirdier", "Finizen", "Palafin", "Varoom", "Revavroom", "Cyclizar", "Orthworm", "Glimmet", "Glimmora", "Greavard", "Houndstone", "Flamigo", "Cetoddle", "Cetitan", "Veluza", "Dondozo", "Tatsugiri", "Annihilape", "Clodsire", "Farigiraf", "Dudunsparce", "Kingambit", "Frigibax", "Arctibax", "Baxcalibur", "Gimmighoul", "Gholdengo", "Koraidon", "Miraidon", "Dipplin", "Poltchageist", "Sinistcha", "Okidogi", "Munkidori", "Fezandipiti", "Ogerpon", "Archaludon", "Hydrapple", "Terapagos", "Pecharunt", "Browt", "Pombon", "Gecqua"];
+const WORDS = {};
+const seenAll = new Set();
+for (const lv of ["facil","medio","dificil"]) {
+  WORDS[lv] = [...new Set(RAW[lv].split(/\s+/).filter(w => /^\p{L}+$/u.test(w)))].filter(w => !seenAll.has(w) && seenAll.add(w));
+}
+WORDS.pokemontodos = PK_ALL;
+
+/* ---------- ESTADO ---------- */
+const store={get(k,d){try{const v=localStorage.getItem("dc_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("dc_"+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({duos:2,time:90,rounds:2,lvl:"medio",names:[],pair:"fixo"},store.get("cfg",{}));
+const save=()=>store.set("cfg",S);
+let used=new Set(store.get("used",[]));
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+let G=null; // {duos:[{a,b,pts}], turn, total}
+let T=null; // vez atual
+
+function show(id){["scrConfig","scrNames","scrDraw","scrGate","scrPlay","scrTurnEnd","scrFinal"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function cta(btns){const c=$("cta");c.innerHTML="";btns.forEach(b=>{
+  if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";c.appendChild(d);return}
+  const el=document.createElement("button");el.className="btn"+(b.ghost?" ghost":"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;c.appendChild(el)})}
+let armedId=null,armT=null;
+function armed(id,label,fn){
+  if(armedId===id){clearTimeout(armT);armedId=null;fn();return}
+  armedId=id;$(id).textContent="Toque de novo para confirmar";clearTimeout(armT);
+  armT=setTimeout(()=>{armedId=null;if($(id))$(id).textContent=label},3000);
+}
+
+/* ---------- CONFIG ---------- */
+function renderConfig(){
+  $("dVal").textContent=S.duos;$("dMinus").disabled=S.duos<=2;$("dPlus").disabled=S.duos>=10;
+  $("tVal").textContent=fmt(S.time);$("tMinus").disabled=S.time<=60;$("tPlus").disabled=S.time>=120;
+  $("rVal").textContent=S.rounds;$("rMinus").disabled=S.rounds<=1;$("rPlus").disabled=S.rounds>=5;
+  $("rInfo").textContent=`cada pessoa dá dicas ${S.rounds} ${S.rounds>1?"vezes":"vez"}`;
+  document.querySelectorAll("#lvlSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.lvl));
+  save();
+}
+$("dMinus").onclick=()=>{S.duos--;renderConfig()};$("dPlus").onclick=()=>{S.duos++;renderConfig()};
+$("tMinus").onclick=()=>{S.time-=15;renderConfig()};$("tPlus").onclick=()=>{S.time+=15;renderConfig()};
+$("rMinus").onclick=()=>{S.rounds--;renderConfig()};$("rPlus").onclick=()=>{S.rounds++;renderConfig()};
+document.querySelectorAll("#lvlSeg .opt").forEach(o=>o.onclick=()=>{S.lvl=o.dataset.v;renderConfig()});
+function goConfig(){show("scrConfig");renderConfig();cta([{t:"Continuar",f:goNames}])}
+
+/* ---------- NOMES ---------- */
+document.querySelectorAll("#pairSeg .opt").forEach(o=>o.onclick=()=>{S.pair=o.dataset.v;save();goNames()});
+function goNames(){
+  show("scrNames");const box=$("duos");box.innerHTML="";
+  document.querySelectorAll("#pairSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.pair));
+  if(S.pair==="sorteio"){
+    $("pairHint").textContent=`Digite os ${S.duos*2} nomes em qualquer ordem. O jogo sorteia as duplas.`;
+    const el=document.createElement("div");el.className="duo";el.innerHTML=`<div class="t">Participantes</div>`;
+    for(let i=0;i<S.duos*2;i++){const inp=document.createElement("input");inp.maxLength=16;inp.placeholder=`Pessoa ${i+1}`;
+      
+      inp.onkeydown=e=>{if(e.key==="Enter"){const all=el.querySelectorAll("input");const nx=all[i+1];nx?nx.focus():inp.blur()}};
+      el.appendChild(inp)}
+    box.appendChild(el);
+  } else {
+  $("pairHint").textContent="Quem está à esquerda começa dando as dicas.";
+  for(let d=0;d<S.duos;d++){
+    const el=document.createElement("div");el.className="duo";
+    el.innerHTML=`<div class="t">Dupla ${d+1}</div><div class="ins"><input maxlength="16" placeholder="Pessoa 1"><input maxlength="16" placeholder="Pessoa 2"></div>`;
+    box.appendChild(el);
+  }
+  }
+  Turma.ligar(box);
+  cta([{err:""},{t:S.pair==="sorteio"?"Sortear duplas":"Começar jogo",f:()=>{
+    const ins=[...box.querySelectorAll("input")];
+    const names=ins.map((x,i)=>x.value.trim()||`Pessoa ${i+1}`);
+    const low=names.map(n=>n.toLowerCase());
+    if(new Set(low).size!==low.length){$("err").textContent="Tem nomes repetidos.";return}
+    S.names=names;save();
+    if(S.pair==="sorteio")return goDraw(names);
+    startGame(names);
+  }},{t:"Voltar",ghost:true,f:goConfig}]);
+}
+
+function startGame(order){
+  const duos=[];for(let d=0;d<S.duos;d++)duos.push({a:order[d*2],b:order[d*2+1],pts:0});
+  G={duos,turn:0,total:S.duos*2*S.rounds,time:S.time,lvl:S.lvl,rounds:S.rounds};
+  goGate();
+}
+function goDraw(names){
+  const o=names.slice();for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}
+  show("scrDraw");
+  let html="";for(let d=0;d<S.duos;d++)html+=`<div class="srow"><span class="pos">${d+1}</span><span class="nm">${esc(o[d*2])} & ${esc(o[d*2+1])}</span></div>`;
+  $("drawList").innerHTML=html;
+  cta([{t:"Começar jogo",f:()=>startGame(o)},{t:"Sortear de novo",ghost:true,f:()=>goDraw(names)},{t:"Voltar",ghost:true,f:goNames}]);
+}
+
+/* ---------- VEZ ---------- */
+function turnInfo(t){
+  const perRound=G.duos.length*2;
+  const round=Math.floor(t/perRound)+1, inR=t%perRound, d=Math.floor(inR/2), swap=inR%2===1;
+  const duo=G.duos[d];
+  return {round,d,duo,giver:swap?duo.b:duo.a,guesser:swap?duo.a:duo.b};
+}
+function scoreHtml(cur,final){
+  const order=G.duos.map((x,i)=>({...x,i})).sort((a,b)=>b.pts-a.pts);
+  const top=order[0].pts;
+  return order.map((x,k)=>`<div class="srow${x.i===cur?" cur":""}${final&&x.pts===top?" win":""}"><span class="pos">${k+1}º</span><span class="nm">${esc(x.a)} & ${esc(x.b)}</span><span class="pts">${x.pts}</span></div>`).join("");
+}
+function goGate(){
+  if(G.turn>=G.total)return goFinal();
+  show("scrGate");const ti=turnInfo(G.turn);
+  $("gRound").textContent=`Rodada ${ti.round} de ${G.rounds} · vez ${G.turn+1} de ${G.total}`;
+  $("gDuo").textContent=`Dupla ${ti.d+1}`;
+  $("gGiver").textContent=ti.giver;$("gGuesser").textContent=ti.guesser;
+  $("gWarn").textContent=`${ti.giver} pega o celular. ${ti.guesser}, não olhe a tela!`;
+  $("gScore").innerHTML=scoreHtml(ti.d,false);
+  cta([{t:`Começar · ${fmt(G.time)}`,f:startTurn},{t:"Encerrar jogo",ghost:true,id:"btnQuit",f:()=>armed("btnQuit","Encerrar jogo",goFinal)}]);
+}
+function pickCard(shown=[]){ // shown: palavras que já saíram nesta vez
+  const pool=G.lvl==="misto"?[...WORDS.facil,...WORDS.medio,...WORDS.dificil]:WORDS[G.lvl];
+  let fresh=pool.filter(w=>!used.has(w));
+  if(fresh.length<7){pool.forEach(w=>used.delete(w));fresh=pool.filter(w=>!shown.includes(w))}
+  const card=[];
+  if(G.lvl==="misto"){ // tenta equilibrar 2-3 de cada nível
+    const plan=["facil","facil","medio","medio","medio","dificil","dificil"];
+    plan.forEach(lv=>{const opts=WORDS[lv].filter(w=>!used.has(w)&&!card.includes(w)&&!shown.includes(w));if(opts.length)card.push(opts[rnd(opts.length)])});
+  }
+  while(card.length<7){const opts=fresh.filter(w=>!card.includes(w));card.push(opts[rnd(opts.length)])}
+  card.forEach(w=>used.add(w));store.set("used",[...used]);
+  for(let i=card.length-1;i>0;i--){const j=rnd(i+1);[card[i],card[j]]=[card[j],card[i]]}
+  return card;
+}
+let audio=null;
+function beep(freq,dur,vol=.25){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=vol;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.stop(audio.currentTime+dur)}catch(e){}}
+function startTurn(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
+  const ti=turnInfo(G.turn);
+  T={...ti,words:pickCard(),prev:[],lock:0,st:{},end:Date.now()+G.time*1000,iv:null,lastBeep:null};
+  show("scrPlay");
+  $("pWho").innerHTML=`<b>${esc(ti.giver)}</b> dá as dicas para <b>${esc(ti.guesser)}</b>`;
+  renderWords("pWords",true);tick();
+  T.iv=setInterval(tick,250);
+  cta([{t:"Encerrar vez",ghost:true,id:"btnEnd",f:()=>armed("btnEnd","Encerrar vez",()=>endTurn(false))}]);
+}
+const cnt=v=>Object.values(T.st).filter(x=>x===v).length;
+function renderWords(id,live){
+  const box=$(id);box.innerHTML="";
+  T.words.forEach(w=>{
+    const row=document.createElement("div");row.className="wr";
+    const st=T.st[w];
+    const b=document.createElement("button");b.className="w"+(st?" "+st:"");b.innerHTML=`<span>${esc(w)}</span><em>✓</em>`;
+    const x=document.createElement("button");x.className="x"+(st==="bad"?" on":"");x.textContent="✕";x.setAttribute("aria-label","Anular palavra");
+    const set=v=>{if(live&&Date.now()<T.lock)return;T.st[w]=T.st[w]===v?undefined:v;
+      if(live&&T.st[w]==="ok")beep(880,.12,.15);
+      if(live&&T.st[w]==="bad")beep(220,.18,.18);
+      renderWords(id,live);
+      if(live){if(T.words.every(x=>T.st[x]))nextCard()}else $("eBig").textContent=cnt("ok");};
+    b.onclick=()=>set("ok");x.onclick=()=>set("bad");
+    row.appendChild(b);row.appendChild(x);box.appendChild(row)});
+  const bad=cnt("bad");
+  const ok=cnt("ok");
+  const txt=`Carta ${T.prev.length/7+1} · ${ok} ${ok===1?"acerto":"acertos"}`+(bad?` · ${bad} anulada${bad>1?"s":""}`:"");
+  if(live)$("pHits").textContent=txt;else $("eSub2").textContent=bad?`${bad} anulada${bad>1?"s":""}`:"";
+}
+function nextCard(){
+  T.prev.push(...T.words);T.words=pickCard(T.prev);
+  T.lock=Date.now()+400; // evita marcar sem querer a palavra nova que aparece sob o dedo
+  beep(1175,.2,.18);renderWords("pWords",true);
+}
+function tick(){
+  const left=Math.max(0,Math.ceil((T.end-Date.now())/1000));
+  $("pTimer").textContent=fmt(left);
+  const low=left<=10;$("pTimer").classList.toggle("low",low);$("pBarW").classList.toggle("low",low);
+  $("pBar").style.width=(left/G.time*100)+"%";
+  if(low&&left>0&&T.lastBeep!==left){T.lastBeep=left;beep(520,.08,.12)}
+  if(left<=0)endTurn(true);
+}
+function endTurn(timeout){
+  if(!T||T.done)return;T.done=true;clearInterval(T.iv);
+  T.words=[...T.prev,...T.words];T.prev=[];
+  if(timeout){beep(300,.6,.3);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}}
+  show("scrTurnEnd");
+  $("eTitle").innerHTML=timeout?`Tempo <span>esgotado</span>`:`Vez <span>encerrada</span>`;
+  $("eSub").textContent=`${T.giver} e ${T.guesser} acertaram`;
+  $("eBig").textContent=cnt("ok");
+  renderWords("eWords",false);
+  cta([{t:"Confirmar pontos",f:()=>{T.duo.pts+=cnt("ok");G.turn++;T=null;goGate()}}]);
+}
+
+/* ---------- FINAL ---------- */
+function goFinal(){
+  if(T&&T.iv)clearInterval(T.iv);T=null;
+  show("scrFinal");
+  const top=Math.max(...G.duos.map(d=>d.pts));
+  const win=G.duos.filter(d=>d.pts===top);
+  $("fSub").textContent=win.length>1?`Empate entre ${win.map(d=>`${d.a} & ${d.b}`).join(", ")} com ${top} pontos!`:`${win[0].a} & ${win[0].b} venceram com ${top} pontos!`;
+  $("fScore").innerHTML=scoreHtml(-1,true);
+  cta([{t:"Jogar de novo (mesmas duplas)",f:()=>{G.duos.forEach(d=>d.pts=0);G.turn=0;goGate()}},{t:"Novo jogo",ghost:true,f:goConfig}]);
+}
+goConfig();
+</script>
+<button class="homebtn" id="homeBtn">‹ Jogos</button>
+<script>(function(){let a=0,t;const b=document.getElementById("homeBtn");b.onclick=()=>{if(a){location.href="index.html";return}a=1;b.textContent="Sair do jogo?";clearTimeout(t);t=setTimeout(()=>{a=0;b.textContent="‹ Jogos"},2500)}})();</script>
+</body>
+</html>

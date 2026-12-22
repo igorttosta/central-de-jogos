@@ -1,0 +1,83 @@
+name: App
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-${{ github.ref }}
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: npm ci
+      - run: npm run sync
+
+      # Pull request: só confere se compila e deixa um APK de teste para baixar.
+      - name: APK de teste
+        if: github.event_name == 'pull_request'
+        working-directory: android
+        run: bash gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: apk-de-teste
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # main: publica quando a versão em versao.json ainda não foi lançada.
+      - name: Ver se a versão é nova
+        id: v
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./versao.json').versao")
+          echo "versao=$V" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then
+            echo "::notice::A versão $V já foi lançada. Aumente versao.json para publicar outra."
+          else
+            echo "nova=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: APK assinado
+        if: steps.v.outputs.nova == 'sim'
+        env:
+          CHAVE_BASE64: ${{ secrets.CHAVE_BASE64 }}
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          CHAVE_ARQUIVO: ${{ runner.temp }}/chave.jks
+        run: |
+          if [ -z "$CHAVE_BASE64" ] || [ -z "$CHAVE_SENHA" ]; then
+            echo "::error::Faltam os secrets CHAVE_BASE64 e CHAVE_SENHA. Veja o README."
+            exit 1
+          fi
+          echo "$CHAVE_BASE64" | base64 -d > "$CHAVE_ARQUIVO"
+          cd android && bash gradlew assembleRelease --no-daemon
+
+      - name: Publicar versão
+        if: steps.v.outputs.nova == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.versao }}
+        run: |
+          mkdir saida
+          cp android/app/build/outputs/apk/release/app-release.apk saida/central-de-jogos.apk
+          (cd www && zip -qr ../saida/jogos.zip .)
+          node scripts/manifesto.mjs
+          gh release create "v$V" saida/central-de-jogos.apk saida/jogos.zip saida/versao.json \
+            --target "$GITHUB_SHA" --title "Versão $V" --notes-file saida/novidades.md --latest

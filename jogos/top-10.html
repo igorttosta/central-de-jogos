@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Top 10</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<script src="turma.js"></script>
+<script src="app.js" defer></script>
+<style>
+  :root{--bg:#0f0d14;--card:#1a1722;--line:#2c2838;--text:#f4f1fa;--muted:#9a93a8;--accent:#a98bff;--gold:#ffcf5a;--ok:#5ad19a;--bad:#ff5a6e;--radius:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px}
+  body{min-height:100vh;background:radial-gradient(600px 300px at 50% -80px, rgba(169,139,255,.18), transparent 70%), var(--bg)}
+  .wrap{max-width:480px;margin:0 auto;padding:52px 18px 210px}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:42px;letter-spacing:-1.5px;margin:4px 0 2px;text-align:center}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stepper{display:flex;align-items:center;justify-content:space-between}
+  .stepper .lbl{font-weight:600}.stepper .lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  .stepper .ctrl{display:flex;align-items:center;gap:14px}
+  .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#231f2d;color:var(--text);font-size:22px;cursor:pointer}
+  .stepper button:disabled{opacity:.3}
+  .stepper .val{font-family:"Bricolage Grotesque";font-size:28px;font-weight:800;min-width:30px;text-align:center}
+  .rules{color:#d4cfe0;font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+  .names{display:grid;gap:8px}
+  input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#231f2d;color:var(--text);font:inherit}
+  textarea{min-height:240px;line-height:1.5;resize:vertical}
+  input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  .cta{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+  .cta .in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--accent);color:#14092e}
+  .btn.ghost{background:#231f2d;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .btn.warn{background:var(--gold);color:#241a00}
+  .err{color:var(--bad);font-size:14px;text-align:center;min-height:18px}
+  .hint{color:var(--muted);font-size:13px;margin:8px 2px}
+  .narr{text-align:center;padding:30px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .narr .ic{font-size:54px}
+  .narr .lab{color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-size:13px;margin-top:6px}
+  .narr .nm{font-family:"Bricolage Grotesque";font-weight:800;font-size:40px;margin-top:6px;word-break:break-word}
+  .narr .rd{color:var(--muted);font-size:13px;margin-top:10px}
+  .themes{display:grid;gap:8px}
+  .th{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;color:var(--text);font:inherit;text-align:left;cursor:pointer;width:100%}
+  .th .e{font-size:22px;width:28px;text-align:center}
+  .th b{display:block;font-weight:600}
+  .th small{color:var(--muted);font-size:12px}
+  .th .del{margin-left:auto;color:var(--muted);font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+  .th.used{opacity:.55}
+  .th.rand{border-color:var(--accent);background:rgba(169,139,255,.1)}
+  .board-head{text-align:center;padding:16px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+  .board-head .t{font-family:"Bricolage Grotesque";font-weight:800;font-size:23px;line-height:1.15}
+  .board-head .s{color:var(--muted);font-size:12px;margin-top:6px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:14px 0}
+  .tab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
+  .tab.on{background:#2a2537;color:var(--text)}
+  .items{display:grid;gap:7px}
+  .it{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:13px;padding:12px 14px;color:var(--text);font:inherit;text-align:left;cursor:pointer;width:100%}
+  .it .n{font-family:"Bricolage Grotesque";font-weight:800;color:var(--accent);width:24px}
+  .it .w{font-weight:600;font-size:17px}
+  .it.done{background:rgba(90,209,154,.08);border-color:rgba(90,209,154,.4)}
+  .it.done .w{text-decoration:line-through;color:var(--muted)}
+  .it.done .n{color:var(--ok)}
+  .it .by{margin-left:auto;font-size:12px;color:var(--ok)}
+  .turn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .turn .l{color:var(--muted);font-size:13px}
+  .turn .p{font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+  .turn button{margin-left:auto;border:1px solid var(--line);background:#231f2d;color:var(--text);font:inherit;font-weight:600;padding:9px 12px;border-radius:10px;cursor:pointer}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pl{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:13px 10px;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:center;word-break:break-word}
+  .pl.cur{border-color:var(--accent);background:rgba(169,139,255,.1)}
+  .pl.out{opacity:.45;text-decoration:line-through;border-color:rgba(255,90,110,.4);color:var(--bad)}
+  .stat{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+  .modal{position:fixed;inset:0;background:rgba(8,6,12,.93);display:none;align-items:flex-end;justify-content:center;z-index:30}
+  .modal.show{display:flex}
+  .sheet{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+  .sheet h3{font-family:"Bricolage Grotesque";font-size:22px;margin:0 0 4px}
+  .sheet p{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:#231f2d;color:var(--text);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#14092e;font-weight:700}
+  .sheet .btns{display:grid;gap:8px}
+  .win{text-align:center;padding:26px 16px;border-radius:22px;background:var(--card);border:1px solid var(--gold)}
+  .win .ic{font-size:56px}
+  .win .nm{font-family:"Bricolage Grotesque";font-weight:800;font-size:34px;color:var(--gold);margin-top:6px}
+  .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<button class="homebtn" id="homeBtn">‹ Jogos</button>
+<div class="wrap">
+
+  <section id="scrConfig">
+    <h1>Top <span>10</span></h1>
+    <p class="sub">Dez respostas certas. Quem duvidar, que esteja certo.</p>
+    <h2>Jogadores</h2>
+    <div class="card"><div class="stepper"><div class="lbl">Pessoas<small>de 4 a 20, contando o locutor</small></div>
+      <div class="ctrl"><button id="pMinus">−</button><span class="val" id="pVal">5</span><button id="pPlus">+</button></div></div></div>
+    <h2>Regras</h2>
+    <div class="card"><ul class="rules">
+      <li>O locutor lê o tema, por exemplo "jogadores mais bem pagos do mundo".</li>
+      <li>Na sua vez, cada jogador fala um item que acha que está no Top 10.</li>
+      <li>Qualquer um pode <b>duvidar</b>. Se a dúvida estiver certa (o item não está na lista), quem falou é eliminado. Se estiver errada, quem duvidou é eliminado.</li>
+      <li>O locutor risca os itens acertados e os jogadores eliminados.</li>
+      <li>Vence o último que sobrar. Se a lista acabar antes, quem sobrou vence junto.</li>
+    </ul></div>
+  </section>
+
+  <section id="scrNames" class="hidden">
+    <h1>Quem <span>joga?</span></h1>
+    <p class="sub">Digite o nome de cada pessoa. O locutor será sorteado.</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section id="scrNarr" class="hidden">
+    <div class="narr"><div class="ic">🎙️</div><div class="lab">O locutor desta rodada é</div><div class="nm" id="narrName"></div><div class="rd" id="narrRound"></div></div>
+    <p class="hint" style="text-align:center;margin-top:16px">Passe o celular para o locutor. Só ele pode ver a lista.</p>
+  </section>
+
+  <section id="scrTheme" class="hidden">
+    <h1>Escolha o <span>tema</span></h1>
+    <p class="sub" id="themeSub">Só o locutor olha a tela.</p>
+    <div class="themes" id="themes"></div>
+  </section>
+
+  <section id="scrCustom" class="hidden">
+    <h1>Criar <span>tema</span></h1>
+    <p class="sub">Fica salvo neste navegador para as próximas partidas.</p>
+    <input id="cName" maxlength="70" placeholder="Nome do tema (ex.: Maiores artilheiros do Flamengo)">
+    <p class="hint">Os 10 itens, um por linha:</p>
+    <textarea id="cItems" placeholder="1º item&#10;2º item&#10;..."></textarea>
+  </section>
+
+  <section id="scrBoard" class="hidden">
+    <div class="board-head"><div class="t" id="bTitle"></div><div class="s" id="bSrc"></div></div>
+    <div class="tabs"><button class="tab on" id="tabList">Lista</button><button class="tab" id="tabPl">Jogadores</button></div>
+    <div id="viewList"><p class="hint">Toque para riscar o item quando alguém acertar.</p><div class="items" id="items"></div></div>
+    <div id="viewPl" class="hidden">
+      <div class="turn"><div><div class="l">Vez de</div><div class="p" id="turnName"></div></div><button id="nextBtn">Próximo ›</button></div>
+      <p class="hint">Toque em alguém para eliminar (ou voltar ao jogo).</p>
+      <div class="players" id="players"></div>
+    </div>
+    <p class="stat" id="stat"></p>
+  </section>
+
+  <section id="scrEnd" class="hidden">
+    <div class="win"><div class="ic">🏆</div><div class="hint" id="endLbl" style="text-align:center"></div><div class="nm" id="endName"></div></div>
+    <h2 id="endTheme"></h2>
+    <div class="items" id="endItems"></div>
+  </section>
+</div>
+
+<div class="cta"><div class="in" id="cta"></div></div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const THEMES = [
+  {id:"bem-pagos",e:"⚽",t:"Jogadores de futebol mais bem pagos do mundo",src:"Forbes, temporada 2026/27",
+   it:["Cristiano Ronaldo","Lionel Messi","Kylian Mbappé","Erling Haaland","Vinicius Jr.","Lamine Yamal","Sadio Mané","Jude Bellingham","Harry Kane","Mohamed Salah"]},
+  {id:"spotify-br",e:"🎧",t:"Artistas mais ouvidos no Brasil no Spotify em 2025",src:"Retrospectiva Spotify 2025",
+   it:["Henrique & Juliano","Grupo Menos É Mais","MC Ryan SP","Jorge & Mateus","MC IG","Zé Neto & Cristiano","Matheus & Kauan","MC Tuto","Natanzinho Lima","Filipe Ret"]},
+  {id:"spotify-musicas",e:"🎵",t:"Músicas mais ouvidas da história do Spotify",src:"Ranking de 20 anos do Spotify, abril de 2026",
+   it:["Blinding Lights (The Weeknd)","Shape of You (Ed Sheeran)","Sweater Weather (The Neighbourhood)","Starboy (The Weeknd)","As It Was (Harry Styles)","Someone You Loved (Lewis Capaldi)","Sunflower (Post Malone)","One Dance (Drake)","Perfect (Ed Sheeran)","Stay (The Kid LAROI e Justin Bieber)"]},
+  {id:"spotify-artistas",e:"🌍",t:"Artistas mais ouvidos da história do Spotify",src:"Ranking de 20 anos do Spotify, abril de 2026",
+   it:["Taylor Swift","Bad Bunny","Drake","The Weeknd","Ariana Grande","Ed Sheeran","Justin Bieber","Billie Eilish","Eminem","Kanye West"]},
+  {id:"bilionarios",e:"💰",t:"Pessoas mais ricas do mundo",src:"Forbes, março de 2026",
+   it:["Elon Musk","Larry Page","Sergey Brin","Jeff Bezos","Mark Zuckerberg","Larry Ellison","Bernard Arnault","Jensen Huang","Warren Buffett","Amancio Ortega"]},
+  {id:"paises-pop",e:"👥",t:"Países mais populosos do mundo",src:"ONU, estimativas 2024",
+   it:["Índia","China","Estados Unidos","Indonésia","Paquistão","Nigéria","Brasil","Bangladesh","Rússia","México"]},
+  {id:"paises-area",e:"🗺️",t:"Maiores países do mundo em área",src:"Área total",
+   it:["Rússia","Canadá","Estados Unidos","China","Brasil","Austrália","Índia","Argentina","Cazaquistão","Argélia"]},
+  {id:"estados-pop",e:"🇧🇷",t:"Estados brasileiros mais populosos",src:"IBGE, Censo 2022",
+   it:["São Paulo","Minas Gerais","Rio de Janeiro","Bahia","Paraná","Rio Grande do Sul","Pernambuco","Ceará","Pará","Santa Catarina"]},
+  {id:"estados-area",e:"🌳",t:"Maiores estados brasileiros em área",src:"IBGE",
+   it:["Amazonas","Pará","Mato Grosso","Minas Gerais","Bahia","Mato Grosso do Sul","Goiás","Maranhão","Rio Grande do Sul","Tocantins"]},
+  {id:"pk-pesados",e:"⚖️",t:"Pokémon mais pesados",src:"Pokédex oficial dos jogos (formas padrão, Gen 1–9)",
+   it:["Cosmoem","Celesteela","Groudon","Eternatus","Mudsdale","Guzzlord","Stakataka","Melmetal","Glastrier","Giratina"]},
+  {id:"pk-altos",e:"📏",t:"Pokémon mais altos",src:"Pokédex oficial dos jogos (formas padrão, Gen 1–9)",
+   it:["Eternatus","Wailord","Dondozo","Steelix","Celesteela","Onix","Rayquaza","Gyarados","Milotic","Yveltal"]},
+  {id:"pk-tipos",e:"🔥",t:"Tipos com mais Pokémon",src:"Pokédex Nacional, 1.025 espécies (tipo principal ou secundário)",
+   it:["Água","Normal","Planta","Voador","Psíquico","Inseto","Venenoso","Fogo","Terrestre","Pedra"]},
+  {id:"cidades-pop",e:"🏙️",t:"Cidades mais populosas do Brasil",src:"IBGE, Censo 2022",
+   it:["São Paulo","Rio de Janeiro","Brasília","Fortaleza","Salvador","Belo Horizonte","Manaus","Curitiba","Recife","Goiânia"]}
+];
+const store={get(k,d){try{const v=localStorage.getItem("t10_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("t10_"+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({n:5,names:[]},store.get("cfg",{}));
+let custom=store.get("custom",[]);
+let usedThemes=new Set(store.get("usedThemes",[]));
+const save=()=>store.set("cfg",S);
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let G=null, R=null;
+
+function show(id){["scrConfig","scrNames","scrNarr","scrTheme","scrCustom","scrBoard","scrEnd"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function mk(b){const el=document.createElement("button");el.className="btn"+(b.cls?" "+b.cls:"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;return el}
+function cta(btns){const c=$("cta");c.innerHTML="";btns.forEach(b=>{
+  if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";c.appendChild(d);return}
+  if(b.row){const r=document.createElement("div");r.className="row2";b.row.forEach(x=>r.appendChild(mk(x)));c.appendChild(r);return}
+  c.appendChild(mk(b))})}
+let armedId=null,armT=null;
+function armed(id,label,fn){if(armedId===id){clearTimeout(armT);armedId=null;fn();return}
+  armedId=id;$(id).textContent="Confirmar?";clearTimeout(armT);armT=setTimeout(()=>{armedId=null;if($(id))$(id).textContent=label},3000)}
+(function(){let a=0,t;const b=$("homeBtn");b.onclick=()=>{if(a){location.href="index.html";return}a=1;b.textContent="Sair do jogo?";clearTimeout(t);t=setTimeout(()=>{a=0;b.textContent="‹ Jogos"},2500)}})();
+
+/* CONFIG / NOMES */
+function renderConfig(){$("pVal").textContent=S.n;$("pMinus").disabled=S.n<=4;$("pPlus").disabled=S.n>=20;save()}
+$("pMinus").onclick=()=>{S.n--;renderConfig()};$("pPlus").onclick=()=>{S.n++;renderConfig()};
+function goConfig(){show("scrConfig");renderConfig();cta([{t:"Continuar",f:goNames}])}
+function goNames(){
+  show("scrNames");const box=$("names");box.innerHTML="";
+  for(let i=0;i<S.n;i++){const inp=document.createElement("input");inp.placeholder=`Jogador ${i+1}`;inp.maxLength=18;
+    inp.onkeydown=e=>{if(e.key==="Enter"){const nx=box.children[i+1];nx?nx.focus():inp.blur()}};box.appendChild(inp)}
+  Turma.ligar(box);
+  cta([{err:""},{t:"Sortear locutor",f:()=>{
+    const names=[...box.children].map((x,i)=>x.value.trim()||`Jogador ${i+1}`);const low=names.map(n=>n.toLowerCase());
+    if(new Set(low).size!==low.length){$("err").textContent="Tem nomes repetidos.";return}
+    S.names=names;save();G={names,narrators:new Set(),round:0};newRound()}},{t:"Voltar",cls:"ghost",f:goConfig}]);
+}
+
+/* LOCUTOR */
+function newRound(){
+  const all=G.names.map((_,i)=>i);let pool=all.filter(i=>!G.narrators.has(i));let cycled=false;
+  if(!pool.length){G.narrators.clear();pool=all;cycled=true}
+  const narr=pool[rnd(pool.length)];G.narrators.add(narr);G.round++;R={narr,cycled};goNarr();
+}
+function goNarr(){
+  show("scrNarr");$("narrName").textContent=G.names[R.narr];
+  const left=G.names.length-G.narrators.size;
+  $("narrRound").textContent=`Rodada ${G.round}`+(R.cycled?" · todos já foram locutor, recomeçou o ciclo":left?` · faltam ${left} para ser locutor`:" · último do ciclo");
+  cta([{t:`Sou ${G.names[R.narr]}, escolher tema`,f:goTheme}]);
+}
+
+/* TEMA */
+function allThemes(){return [...THEMES,...custom.map(c=>({...c,custom:true}))]}
+function goTheme(){
+  show("scrTheme");const box=$("themes");box.innerHTML="";
+  const list=allThemes();
+  const r=document.createElement("button");r.className="th rand";r.innerHTML=`<span class="e">🎲</span><div><b>Tema aleatório</b><small>Sorteia um que ainda não saiu</small></div>`;
+  r.onclick=()=>{let fresh=list.filter(t=>!usedThemes.has(t.id));if(!fresh.length){usedThemes.clear();fresh=list}startBoard(fresh[rnd(fresh.length)])};box.appendChild(r);
+  list.forEach(t=>{const b=document.createElement("button");b.className="th"+(usedThemes.has(t.id)?" used":"");
+    b.innerHTML=`<span class="e">${t.e}</span><div><b>${esc(t.t)}</b><small>${esc(t.src)}${usedThemes.has(t.id)?" · já jogado":""}</small></div>${t.custom?`<span class="del">apagar</span>`:""}`;
+    b.onclick=e=>{if(e.target.classList.contains("del")){e.stopPropagation();const d=e.target;if(d.dataset.arm){custom=custom.filter(c=>c.id!==t.id);store.set("custom",custom);goTheme()}else{d.dataset.arm=1;d.textContent="confirmar?";setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent="apagar"}},2500)}return}startBoard(t)};
+    box.appendChild(b)});
+  cta([{t:"＋ Criar tema próprio",cls:"ghost",f:goCustom}]);
+}
+function goCustom(){
+  show("scrCustom");$("cName").value="";$("cItems").value="";
+  cta([{err:""},{t:"Salvar tema",f:()=>{
+    const name=$("cName").value.trim();const items=$("cItems").value.split("\n").map(s=>s.replace(/^\s*\d+\s*[\.\)ºo°-]*\s*/,"").trim()).filter(Boolean);
+    if(!name){$("err").textContent="Dê um nome ao tema.";return}
+    if(items.length!==10){$("err").textContent=`São ${items.length} itens. Precisa de exatamente 10.`;return}
+    custom.push({id:"c"+Date.now(),e:"✏️",t:name,src:"Tema criado por vocês",it:items});store.set("custom",custom);goTheme()}},{t:"Voltar",cls:"ghost",f:goTheme}]);
+}
+
+/* TABULEIRO */
+let tab="list";
+function startBoard(t){
+  usedThemes.add(t.id);store.set("usedThemes",[...usedThemes]);
+  const players=G.names.map((_,i)=>i).filter(i=>i!==R.narr);
+  R={...R,theme:t,found:{},out:new Set(),players,turn:players[rnd(players.length)]};
+  tab="list";goBoard();
+}
+const alive=()=>R.players.filter(i=>!R.out.has(i));
+function nextTurn(){const a=alive();if(!a.length)return;let idx=R.players.indexOf(R.turn);
+  for(let k=1;k<=R.players.length;k++){const c=R.players[(idx+k)%R.players.length];if(!R.out.has(c)){R.turn=c;break}}}
+function goBoard(){
+  show("scrBoard");
+  $("bTitle").textContent=`Top 10: ${R.theme.t}`;$("bSrc").textContent=`Fonte: ${R.theme.src}`;
+  $("tabList").classList.toggle("on",tab==="list");$("tabPl").classList.toggle("on",tab==="pl");
+  $("viewList").classList.toggle("hidden",tab!=="list");$("viewPl").classList.toggle("hidden",tab!=="pl");
+  const ib=$("items");ib.innerHTML="";
+  R.theme.it.forEach((w,k)=>{const b=document.createElement("button");const f=R.found[k];b.className="it"+(f!==undefined?" done":"");
+    b.innerHTML=`<span class="n">${k+1}</span><span class="w">${esc(w)}</span>${f!==undefined&&f!==null?`<span class="by">${esc(G.names[f])}</span>`:""}`;
+    b.onclick=()=>{if(R.found[k]!==undefined){delete R.found[k];goBoard()}else askWho(k)};ib.appendChild(b)});
+  if(R.out.has(R.turn))nextTurn();
+  $("turnName").textContent=G.names[R.turn]||"-";
+  const pb=$("players");pb.innerHTML="";
+  R.players.forEach(i=>{const b=document.createElement("button");b.className="pl"+(R.out.has(i)?" out":"")+(i===R.turn&&!R.out.has(i)?" cur":"");b.textContent=G.names[i];
+    b.onclick=()=>{R.out.has(i)?R.out.delete(i):R.out.add(i);checkEnd()||goBoard()};pb.appendChild(b)});
+  const nf=Object.keys(R.found).length;
+  $("stat").textContent=`${nf} de 10 itens · ${alive().length} de ${R.players.length} jogadores vivos`;
+  cta([{t:"Dúvida!",cls:"warn",f:openDoubt},{row:[{t:"Revelar e encerrar",cls:"ghost",id:"bEnd",f:()=>armed("bEnd","Revelar e encerrar",()=>goEnd(null))},{t:"Novo jogo",cls:"ghost",id:"bNew",f:()=>armed("bNew","Novo jogo",goConfig)}]}]);
+}
+$("tabList").onclick=()=>{tab="list";goBoard()};$("tabPl").onclick=()=>{tab="pl";goBoard()};
+$("nextBtn").onclick=()=>{nextTurn();goBoard()};
+function sheet(html){$("sheet").innerHTML=html;$("modal").classList.add("show")}
+function closeSheet(){$("modal").classList.remove("show")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeSheet()};
+function askWho(k){
+  const a=alive();
+  sheet(`<h3>${esc(R.theme.it[k])}</h3><p>Quem acertou?</p><div class="chips">${a.map(i=>`<button class="chip${i===R.turn?" on":""}" data-i="${i}">${esc(G.names[i])}</button>`).join("")}</div>
+    <div class="btns"><button class="btn" id="sOk">Riscar</button><button class="btn ghost" id="sCancel">Cancelar</button></div>`);
+  let sel=a.includes(R.turn)?R.turn:null;
+  $("sheet").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{sel=+c.dataset.i;$("sheet").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c))});
+  $("sOk").onclick=()=>{R.found[k]=sel;closeSheet();if(sel===R.turn)nextTurn();checkEnd()||goBoard()};
+  $("sCancel").onclick=closeSheet;
+}
+function openDoubt(){
+  const a=alive();if(a.length<2)return;
+  let speaker=a.includes(R.turn)?R.turn:a[0],doubter=null;
+  const render=()=>{
+    sheet(`<h3>Dúvida!</h3><p>Quem falou?</p><div class="chips" id="cS">${a.map(i=>`<button class="chip${i===speaker?" on":""}" data-i="${i}">${esc(G.names[i])}</button>`).join("")}</div>
+      <p>Quem duvidou?</p><div class="chips" id="cD">${a.filter(i=>i!==speaker).map(i=>`<button class="chip${i===doubter?" on":""}" data-i="${i}">${esc(G.names[i])}</button>`).join("")}</div>
+      <p>O item falado está na lista?</p>
+      <div class="btns"><div class="row2"><button class="btn" id="dYes" ${doubter===null?"disabled style='opacity:.4'":""}>Está na lista</button><button class="btn warn" id="dNo" ${doubter===null?"disabled style='opacity:.4'":""}>Não está</button></div>
+      <button class="btn ghost" id="dCancel">Cancelar</button></div>`);
+    $("cS").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{speaker=+c.dataset.i;if(doubter===speaker)doubter=null;render()});
+    $("cD").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{doubter=+c.dataset.i;render()});
+    $("dCancel").onclick=closeSheet;
+    if(doubter!==null){
+      $("dYes").onclick=()=>resolve(doubter,`${G.names[doubter]} duvidou errado e foi eliminado.`,true);
+      $("dNo").onclick=()=>resolve(speaker,`${G.names[speaker]} falou errado e foi eliminado.`,false);
+    }
+  };
+  const resolve=(who,msg,inList)=>{R.out.add(who);
+    sheet(`<h3>${esc(msg)}</h3><p>${inList?"Não esqueça de riscar o item na lista.":""}</p><div class="btns"><button class="btn" id="dOk">${inList?"Riscar item agora":"Continuar"}</button></div>`);
+    $("dOk").onclick=()=>{closeSheet();if(R.turn===who||speaker===R.turn)nextTurn();if(checkEnd())return;if(inList)tab="list";goBoard()}};
+  render();
+}
+function checkEnd(){const a=alive();const nf=Object.keys(R.found).length;
+  if(a.length<=1){goEnd(a[0]??null);return true}
+  if(nf>=10){goEnd("all");return true}return false}
+function goEnd(w){
+  closeSheet();show("scrEnd");const a=alive();
+  if(w==="all"){$("endLbl").textContent="A lista acabou! Venceram juntos:";$("endName").textContent=a.map(i=>G.names[i]).join(", ")}
+  else if(w!==null&&w!==undefined){$("endLbl").textContent="Último que sobrou:";$("endName").textContent=G.names[w]}
+  else{$("endLbl").textContent="Rodada encerrada. Ainda no jogo:";$("endName").textContent=a.map(i=>G.names[i]).join(", ")||"ninguém"}
+  $("endTheme").textContent=R.theme.t;
+  $("endItems").innerHTML=R.theme.it.map((w,k)=>`<div class="it${R.found[k]!==undefined?" done":""}"><span class="n">${k+1}</span><span class="w">${esc(w)}</span></div>`).join("");
+  cta([{t:"Nova rodada (novo locutor)",f:newRound},{t:"Novo jogo",cls:"ghost",f:goConfig}]);
+}
+goConfig();
+</script>
+</body>
+</html>

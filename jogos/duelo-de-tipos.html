@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Duelo de Tipos</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<script src="turma.js"></script>
+<script src="app.js" defer></script>
+<style>
+  :root{--bg:#0e1014;--card:#181b22;--line:#2a2f3a;--text:#f2f4f8;--muted:#949aa8;--accent:#ffcb05;--blue:#3d7dca;--ok:#5ad19a;--bad:#ff5a5a;--radius:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px}
+  body{min-height:100vh;background:radial-gradient(500px 280px at 20% -60px, rgba(255,203,5,.14), transparent 70%),radial-gradient(500px 280px at 90% -60px, rgba(61,125,202,.18), transparent 70%), var(--bg)}
+  .wrap{max-width:480px;margin:0 auto;padding:52px 18px 200px}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:40px;letter-spacing:-1.5px;margin:4px 0 2px;text-align:center}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  .stepper{display:flex;align-items:center;justify-content:space-between}
+  .stepper .lbl{font-weight:600}.stepper .lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  .stepper .ctrl{display:flex;align-items:center;gap:12px}
+  .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#20242d;color:var(--text);font-size:22px;cursor:pointer}
+  .stepper button:disabled{opacity:.3}
+  .stepper .val{font-family:"Bricolage Grotesque";font-size:26px;font-weight:800;min-width:44px;text-align:center}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+  .toggle .lbl{font-weight:600}.toggle small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  .sw{width:50px;height:30px;border-radius:999px;background:#2c313c;position:relative;flex:none;transition:.2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+  .sw.on{background:var(--ok)}.sw.on::after{left:23px}
+  .qty{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .qty button{border:1px solid var(--line);background:#20242d;color:var(--text);font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;padding:12px 0;border-radius:12px;cursor:pointer}
+  .qty button.on{background:var(--accent);border-color:var(--accent);color:#1d1600}
+  .rules{color:#cfd4de;font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+  .qty.lvl{grid-template-columns:repeat(3,1fr)}.qty.lvl button{font:600 15px Inter,sans-serif}
+  .chip:disabled{opacity:.35;text-decoration:line-through}
+  .names{display:grid;gap:8px}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#20242d;color:var(--text);font:inherit;font-size:17px}
+  input:focus{outline:none;border-color:var(--accent)}
+  .cta{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+  .cta .in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--accent);color:#1d1600}
+  .btn.ghost{background:#20242d;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .btn:disabled{opacity:.4}
+  .err{color:var(--bad);font-size:14px;text-align:center;min-height:18px}
+  .score{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+  .sc{flex:1;min-width:80px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+  .sc .n{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sc .p{font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+  .sc.lead{border-color:var(--accent)}
+  .draw{text-align:center;padding:24px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .draw .lab{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1.5px}
+  .badges{display:flex;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+  .tb{font-family:"Bricolage Grotesque";font-weight:800;font-size:26px;padding:10px 22px;border-radius:14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .tb.sm{font-size:13px;padding:3px 9px;border-radius:7px;font-family:Inter;font-weight:700;box-shadow:none}
+  .draw .pure{color:var(--muted);font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#20242d;color:var(--text);border-radius:999px;padding:10px 15px;font:inherit;font-size:15px;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#1d1600;font-weight:700}
+  .answer{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+  .answer button{border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-weight:700;padding:0 18px;cursor:pointer}
+  .res{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+  .res.ok{border-color:var(--ok);background:rgba(90,209,154,.08)}
+  .res.bad{border-color:var(--bad);background:rgba(255,90,90,.08)}
+  .res .h{font-weight:700;font-size:17px}
+  .res .d{color:#cfd4de;font-size:14px;margin-top:6px;line-height:1.6}
+  .res .sug{margin-top:10px;border:1px solid var(--line);background:#20242d;color:var(--text);font:inherit;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .list{display:grid;gap:6px;margin-top:10px}
+  .li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .li .num{color:var(--muted);font-size:12px;width:44px}
+  .li .nm{font-weight:600}
+  .li .tag{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  .hint{color:var(--muted);font-size:13px;margin:8px 2px}
+  .win{text-align:center;padding:26px 16px;border-radius:22px;background:var(--card);border:1px solid var(--accent)}
+  .win .ic{font-size:56px}.win .nm{font-family:"Bricolage Grotesque";font-weight:800;font-size:36px;color:var(--accent);margin-top:6px}
+  .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<button class="homebtn" id="homeBtn">‹ Jogos</button>
+<div class="wrap">
+
+  <section id="scrConfig">
+    <h1>Duelo de <span>Tipos</span></h1>
+    <p class="sub">Saem dois tipos. Quem souber um Pokémon com eles, pontua.</p>
+    <h2>Partida</h2>
+    <div class="card">
+      <div class="lbl" style="font-weight:600">Quantidade de jogadores<small style="display:block;color:var(--muted);font-weight:400;font-size:13px">ideal 2 ou 3</small></div>
+      <div class="qty" id="qty"></div>
+      <div class="sep"></div>
+      <div class="stepper"><div class="lbl">Pontos para vencer<small id="gInfo"></small></div>
+        <div class="ctrl"><button id="gMinus">−</button><span class="val" id="gVal">10</span><button id="gPlus">+</button></div></div>
+      <div class="sep"></div>
+      <div class="lbl" style="font-weight:600">Dificuldade<small id="lInfo" style="display:block;color:var(--muted);font-weight:400;font-size:13px"></small></div>
+      <div class="qty lvl" id="lvl"></div>
+      <div class="sep"></div>
+      <div class="toggle" id="fToggle"><div class="lbl">Formas regionais e Megas<small>Vulpix de Alola, Mega Charizard X, Rotom Lavagem...</small></div><div class="sw" id="fSw"></div></div>
+    </div>
+    <h2>Regras</h2>
+    <div class="card"><ul class="rules">
+      <li>O jogo sorteia dois tipos. Se sair o mesmo tipo duas vezes (ex.: Água e Água), vale só Pokémon de tipo puro.</li>
+      <li>Escolha quem vai responder e digite o nome do Pokémon. O jogo confere os tipos.</li>
+      <li>Acertou, ganha 1 ponto. Errou, fica fora desta tipagem e outro jogador pode tentar.</li>
+      <li>Ninguém sabe? Toque em <b>Revelar</b> para ver todas as opções. Ninguém pontua.</li>
+      <li>A ordem dos tipos não importa: Fogo/Água é igual a Água/Fogo.</li>
+    </ul></div>
+    <p class="hint" id="dataInfo"></p>
+  </section>
+
+  <section id="scrNames" class="hidden">
+    <h1>Quem <span>joga?</span></h1>
+    <p class="sub">Digite o nome de cada treinador.</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section id="scrPlay" class="hidden">
+    <div class="score" id="score"></div>
+    <div class="draw">
+      <div class="lab" id="drawLab">Tipagem</div>
+      <div class="badges" id="badges"></div>
+      <div class="pure" id="pure"></div>
+    </div>
+    <div id="askBox">
+      <h2>Quem vai responder?</h2>
+      <div class="chips" id="who"></div>
+      <div class="answer"><input id="ans" placeholder="Nome do Pokémon" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="ansBtn">Verificar</button></div>
+    </div>
+    <div id="res"></div>
+    <div id="reveal"></div>
+  </section>
+
+  <section id="scrEnd" class="hidden">
+    <div class="win"><div class="ic">🏆</div><div class="hint" style="text-align:center">Campeão</div><div class="nm" id="endName"></div></div>
+    <h2>Placar final</h2>
+    <div class="list" id="endList"></div>
+  </section>
+</div>
+<div class="cta"><div class="in" id="cta"></div></div>
+
+<script>
+const DATA = {"types":["Normal","Fogo","Água","Planta","Elétrico","Gelo","Lutador","Venenoso","Terrestre","Voador","Psíquico","Inseto","Pedra","Fantasma","Dragão","Sombrio","Aço","Fada"],"base":[["Bulbasaur",[3,7],1,1],["Ivysaur",[3,7],1,2],["Venusaur",[3,7],1,3],["Charmander",[1],1,4],["Charmeleon",[1],1,5],["Charizard",[1,9],1,6],["Squirtle",[2],1,7],["Wartortle",[2],1,8],["Blastoise",[2],1,9],["Caterpie",[11],1,10],["Metapod",[11],1,11],["Butterfree",[11,9],1,12],["Weedle",[11,7],1,13],["Kakuna",[11,7],1,14],["Beedrill",[11,7],1,15],["Pidgey",[0,9],1,16],["Pidgeotto",[0,9],1,17],["Pidgeot",[0,9],1,18],["Rattata",[0],1,19],["Raticate",[0],1,20],["Spearow",[0,9],1,21],["Fearow",[0,9],1,22],["Ekans",[7],1,23],["Arbok",[7],1,24],["Pikachu",[4],1,25],["Raichu",[4],1,26],["Sandshrew",[8],1,27],["Sandslash",[8],1,28],["Nidoran♀",[7],1,29],["Nidorina",[7],1,30],["Nidoqueen",[7,8],1,31],["Nidoran♂",[7],1,32],["Nidorino",[7],1,33],["Nidoking",[7,8],1,34],["Clefairy",[17],1,35],["Clefable",[17],1,36],["Vulpix",[1],1,37],["Ninetales",[1],1,38],["Jigglypuff",[0,17],1,39],["Wigglytuff",[0,17],1,40],["Zubat",[7,9],1,41],["Golbat",[7,9],1,42],["Oddish",[3,7],1,43],["Gloom",[3,7],1,44],["Vileplume",[3,7],1,45],["Paras",[11,3],1,46],["Parasect",[11,3],1,47],["Venonat",[11,7],1,48],["Venomoth",[11,7],1,49],["Diglett",[8],1,50],["Dugtrio",[8],1,51],["Meowth",[0],1,52],["Persian",[0],1,53],["Psyduck",[2],1,54],["Golduck",[2],1,55],["Mankey",[6],1,56],["Primeape",[6],1,57],["Growlithe",[1],1,58],["Arcanine",[1],1,59],["Poliwag",[2],1,60],["Poliwhirl",[2],1,61],["Poliwrath",[2,6],1,62],["Abra",[10],1,63],["Kadabra",[10],1,64],["Alakazam",[10],1,65],["Machop",[6],1,66],["Machoke",[6],1,67],["Machamp",[6],1,68],["Bellsprout",[3,7],1,69],["Weepinbell",[3,7],1,70],["Victreebel",[3,7],1,71],["Tentacool",[2,7],1,72],["Tentacruel",[2,7],1,73],["Geodude",[12,8],1,74],["Graveler",[12,8],1,75],["Golem",[12,8],1,76],["Ponyta",[1],1,77],["Rapidash",[1],1,78],["Slowpoke",[2,10],1,79],["Slowbro",[2,10],1,80],["Magnemite",[4,16],1,81],["Magneton",[4,16],1,82],["Farfetch’d",[0,9],1,83],["Doduo",[0,9],1,84],["Dodrio",[0,9],1,85],["Seel",[2],1,86],["Dewgong",[2,5],1,87],["Grimer",[7],1,88],["Muk",[7],1,89],["Shellder",[2],1,90],["Cloyster",[2,5],1,91],["Gastly",[13,7],1,92],["Haunter",[13,7],1,93],["Gengar",[13,7],1,94],["Onix",[12,8],1,95],["Drowzee",[10],1,96],["Hypno",[10],1,97],["Krabby",[2],1,98],["Kingler",[2],1,99],["Voltorb",[4],1,100],["Electrode",[4],1,101],["Exeggcute",[3,10],1,102],["Exeggutor",[3,10],1,103],["Cubone",[8],1,104],["Marowak",[8],1,105],["Hitmonlee",[6],1,106],["Hitmonchan",[6],1,107],["Lickitung",[0],1,108],["Koffing",[7],1,109],["Weezing",[7],1,110],["Rhyhorn",[8,12],1,111],["Rhydon",[8,12],1,112],["Chansey",[0],1,113],["Tangela",[3],1,114],["Kangaskhan",[0],1,115],["Horsea",[2],1,116],["Seadra",[2],1,117],["Goldeen",[2],1,118],["Seaking",[2],1,119],["Staryu",[2],1,120],["Starmie",[2,10],1,121],["Mr. Mime",[10,17],1,122],["Scyther",[11,9],1,123],["Jynx",[5,10],1,124],["Electabuzz",[4],1,125],["Magmar",[1],1,126],["Pinsir",[11],1,127],["Tauros",[0],1,128],["Magikarp",[2],1,129],["Gyarados",[2,9],1,130],["Lapras",[2,5],1,131],["Ditto",[0],1,132],["Eevee",[0],1,133],["Vaporeon",[2],1,134],["Jolteon",[4],1,135],["Flareon",[1],1,136],["Porygon",[0],1,137],["Omanyte",[12,2],1,138],["Omastar",[12,2],1,139],["Kabuto",[12,2],1,140],["Kabutops",[12,2],1,141],["Aerodactyl",[12,9],1,142],["Snorlax",[0],1,143],["Articuno",[5,9],1,144],["Zapdos",[4,9],1,145],["Moltres",[1,9],1,146],["Dratini",[14],1,147],["Dragonair",[14],1,148],["Dragonite",[14,9],1,149],["Mewtwo",[10],1,150],["Mew",[10],1,151],["Chikorita",[3],2,152],["Bayleef",[3],2,153],["Meganium",[3],2,154],["Cyndaquil",[1],2,155],["Quilava",[1],2,156],["Typhlosion",[1],2,157],["Totodile",[2],2,158],["Croconaw",[2],2,159],["Feraligatr",[2],2,160],["Sentret",[0],2,161],["Furret",[0],2,162],["Hoothoot",[0,9],2,163],["Noctowl",[0,9],2,164],["Ledyba",[11,9],2,165],["Ledian",[11,9],2,166],["Spinarak",[11,7],2,167],["Ariados",[11,7],2,168],["Crobat",[7,9],2,169],["Chinchou",[2,4],2,170],["Lanturn",[2,4],2,171],["Pichu",[4],2,172],["Cleffa",[17],2,173],["Igglybuff",[0,17],2,174],["Togepi",[17],2,175],["Togetic",[17,9],2,176],["Natu",[10,9],2,177],["Xatu",[10,9],2,178],["Mareep",[4],2,179],["Flaaffy",[4],2,180],["Ampharos",[4],2,181],["Bellossom",[3],2,182],["Marill",[2,17],2,183],["Azumarill",[2,17],2,184],["Sudowoodo",[12],2,185],["Politoed",[2],2,186],["Hoppip",[3,9],2,187],["Skiploom",[3,9],2,188],["Jumpluff",[3,9],2,189],["Aipom",[0],2,190],["Sunkern",[3],2,191],["Sunflora",[3],2,192],["Yanma",[11,9],2,193],["Wooper",[2,8],2,194],["Quagsire",[2,8],2,195],["Espeon",[10],2,196],["Umbreon",[15],2,197],["Murkrow",[15,9],2,198],["Slowking",[2,10],2,199],["Misdreavus",[13],2,200],["Unown",[10],2,201],["Wobbuffet",[10],2,202],["Girafarig",[0,10],2,203],["Pineco",[11],2,204],["Forretress",[11,16],2,205],["Dunsparce",[0],2,206],["Gligar",[8,9],2,207],["Steelix",[16,8],2,208],["Snubbull",[17],2,209],["Granbull",[17],2,210],["Qwilfish",[2,7],2,211],["Scizor",[11,16],2,212],["Shuckle",[11,12],2,213],["Heracross",[11,6],2,214],["Sneasel",[15,5],2,215],["Teddiursa",[0],2,216],["Ursaring",[0],2,217],["Slugma",[1],2,218],["Magcargo",[1,12],2,219],["Swinub",[5,8],2,220],["Piloswine",[5,8],2,221],["Corsola",[2,12],2,222],["Remoraid",[2],2,223],["Octillery",[2],2,224],["Delibird",[5,9],2,225],["Mantine",[2,9],2,226],["Skarmory",[16,9],2,227],["Houndour",[15,1],2,228],["Houndoom",[15,1],2,229],["Kingdra",[2,14],2,230],["Phanpy",[8],2,231],["Donphan",[8],2,232],["Porygon2",[0],2,233],["Stantler",[0],2,234],["Smeargle",[0],2,235],["Tyrogue",[6],2,236],["Hitmontop",[6],2,237],["Smoochum",[5,10],2,238],["Elekid",[4],2,239],["Magby",[1],2,240],["Miltank",[0],2,241],["Blissey",[0],2,242],["Raikou",[4],2,243],["Entei",[1],2,244],["Suicune",[2],2,245],["Larvitar",[12,8],2,246],["Pupitar",[12,8],2,247],["Tyranitar",[12,15],2,248],["Lugia",[10,9],2,249],["Ho-Oh",[1,9],2,250],["Celebi",[10,3],2,251],["Treecko",[3],3,252],["Grovyle",[3],3,253],["Sceptile",[3],3,254],["Torchic",[1],3,255],["Combusken",[1,6],3,256],["Blaziken",[1,6],3,257],["Mudkip",[2],3,258],["Marshtomp",[2,8],3,259],["Swampert",[2,8],3,260],["Poochyena",[15],3,261],["Mightyena",[15],3,262],["Zigzagoon",[0],3,263],["Linoone",[0],3,264],["Wurmple",[11],3,265],["Silcoon",[11],3,266],["Beautifly",[11,9],3,267],["Cascoon",[11],3,268],["Dustox",[11,7],3,269],["Lotad",[2,3],3,270],["Lombre",[2,3],3,271],["Ludicolo",[2,3],3,272],["Seedot",[3],3,273],["Nuzleaf",[3,15],3,274],["Shiftry",[3,15],3,275],["Taillow",[0,9],3,276],["Swellow",[0,9],3,277],["Wingull",[2,9],3,278],["Pelipper",[2,9],3,279],["Ralts",[10,17],3,280],["Kirlia",[10,17],3,281],["Gardevoir",[10,17],3,282],["Surskit",[11,2],3,283],["Masquerain",[11,9],3,284],["Shroomish",[3],3,285],["Breloom",[3,6],3,286],["Slakoth",[0],3,287],["Vigoroth",[0],3,288],["Slaking",[0],3,289],["Nincada",[11,8],3,290],["Ninjask",[11,9],3,291],["Shedinja",[11,13],3,292],["Whismur",[0],3,293],["Loudred",[0],3,294],["Exploud",[0],3,295],["Makuhita",[6],3,296],["Hariyama",[6],3,297],["Azurill",[0,17],3,298],["Nosepass",[12],3,299],["Skitty",[0],3,300],["Delcatty",[0],3,301],["Sableye",[15,13],3,302],["Mawile",[16,17],3,303],["Aron",[16,12],3,304],["Lairon",[16,12],3,305],["Aggron",[16,12],3,306],["Meditite",[6,10],3,307],["Medicham",[6,10],3,308],["Electrike",[4],3,309],["Manectric",[4],3,310],["Plusle",[4],3,311],["Minun",[4],3,312],["Volbeat",[11],3,313],["Illumise",[11],3,314],["Roselia",[3,7],3,315],["Gulpin",[7],3,316],["Swalot",[7],3,317],["Carvanha",[2,15],3,318],["Sharpedo",[2,15],3,319],["Wailmer",[2],3,320],["Wailord",[2],3,321],["Numel",[1,8],3,322],["Camerupt",[1,8],3,323],["Torkoal",[1],3,324],["Spoink",[10],3,325],["Grumpig",[10],3,326],["Spinda",[0],3,327],["Trapinch",[8],3,328],["Vibrava",[8,14],3,329],["Flygon",[8,14],3,330],["Cacnea",[3],3,331],["Cacturne",[3,15],3,332],["Swablu",[0,9],3,333],["Altaria",[14,9],3,334],["Zangoose",[0],3,335],["Seviper",[7],3,336],["Lunatone",[12,10],3,337],["Solrock",[12,10],3,338],["Barboach",[2,8],3,339],["Whiscash",[2,8],3,340],["Corphish",[2],3,341],["Crawdaunt",[2,15],3,342],["Baltoy",[8,10],3,343],["Claydol",[8,10],3,344],["Lileep",[12,3],3,345],["Cradily",[12,3],3,346],["Anorith",[12,11],3,347],["Armaldo",[12,11],3,348],["Feebas",[2],3,349],["Milotic",[2],3,350],["Castform",[0],3,351],["Kecleon",[0],3,352],["Shuppet",[13],3,353],["Banette",[13],3,354],["Duskull",[13],3,355],["Dusclops",[13],3,356],["Tropius",[3,9],3,357],["Chimecho",[10],3,358],["Absol",[15],3,359],["Wynaut",[10],3,360],["Snorunt",[5],3,361],["Glalie",[5],3,362],["Spheal",[5,2],3,363],["Sealeo",[5,2],3,364],["Walrein",[5,2],3,365],["Clamperl",[2],3,366],["Huntail",[2],3,367],["Gorebyss",[2],3,368],["Relicanth",[2,12],3,369],["Luvdisc",[2],3,370],["Bagon",[14],3,371],["Shelgon",[14],3,372],["Salamence",[14,9],3,373],["Beldum",[16,10],3,374],["Metang",[16,10],3,375],["Metagross",[16,10],3,376],["Regirock",[12],3,377],["Regice",[5],3,378],["Registeel",[16],3,379],["Latias",[14,10],3,380],["Latios",[14,10],3,381],["Kyogre",[2],3,382],["Groudon",[8],3,383],["Rayquaza",[14,9],3,384],["Jirachi",[16,10],3,385],["Deoxys",[10],3,386],["Turtwig",[3],4,387],["Grotle",[3],4,388],["Torterra",[3,8],4,389],["Chimchar",[1],4,390],["Monferno",[1,6],4,391],["Infernape",[1,6],4,392],["Piplup",[2],4,393],["Prinplup",[2],4,394],["Empoleon",[2,16],4,395],["Starly",[0,9],4,396],["Staravia",[0,9],4,397],["Staraptor",[0,9],4,398],["Bidoof",[0],4,399],["Bibarel",[0,2],4,400],["Kricketot",[11],4,401],["Kricketune",[11],4,402],["Shinx",[4],4,403],["Luxio",[4],4,404],["Luxray",[4],4,405],["Budew",[3,7],4,406],["Roserade",[3,7],4,407],["Cranidos",[12],4,408],["Rampardos",[12],4,409],["Shieldon",[12,16],4,410],["Bastiodon",[12,16],4,411],["Burmy",[11],4,412],["Wormadam",[11,3],4,413],["Mothim",[11,9],4,414],["Combee",[11,9],4,415],["Vespiquen",[11,9],4,416],["Pachirisu",[4],4,417],["Buizel",[2],4,418],["Floatzel",[2],4,419],["Cherubi",[3],4,420],["Cherrim",[3],4,421],["Shellos",[2],4,422],["Gastrodon",[2,8],4,423],["Ambipom",[0],4,424],["Drifloon",[13,9],4,425],["Drifblim",[13,9],4,426],["Buneary",[0],4,427],["Lopunny",[0],4,428],["Mismagius",[13],4,429],["Honchkrow",[15,9],4,430],["Glameow",[0],4,431],["Purugly",[0],4,432],["Chingling",[10],4,433],["Stunky",[7,15],4,434],["Skuntank",[7,15],4,435],["Bronzor",[16,10],4,436],["Bronzong",[16,10],4,437],["Bonsly",[12],4,438],["Mime Jr.",[10,17],4,439],["Happiny",[0],4,440],["Chatot",[0,9],4,441],["Spiritomb",[13,15],4,442],["Gible",[14,8],4,443],["Gabite",[14,8],4,444],["Garchomp",[14,8],4,445],["Munchlax",[0],4,446],["Riolu",[6],4,447],["Lucario",[6,16],4,448],["Hippopotas",[8],4,449],["Hippowdon",[8],4,450],["Skorupi",[7,11],4,451],["Drapion",[7,15],4,452],["Croagunk",[7,6],4,453],["Toxicroak",[7,6],4,454],["Carnivine",[3],4,455],["Finneon",[2],4,456],["Lumineon",[2],4,457],["Mantyke",[2,9],4,458],["Snover",[3,5],4,459],["Abomasnow",[3,5],4,460],["Weavile",[15,5],4,461],["Magnezone",[4,16],4,462],["Lickilicky",[0],4,463],["Rhyperior",[8,12],4,464],["Tangrowth",[3],4,465],["Electivire",[4],4,466],["Magmortar",[1],4,467],["Togekiss",[17,9],4,468],["Yanmega",[11,9],4,469],["Leafeon",[3],4,470],["Glaceon",[5],4,471],["Gliscor",[8,9],4,472],["Mamoswine",[5,8],4,473],["Porygon-Z",[0],4,474],["Gallade",[10,6],4,475],["Probopass",[12,16],4,476],["Dusknoir",[13],4,477],["Froslass",[5,13],4,478],["Rotom",[4,13],4,479],["Uxie",[10],4,480],["Mesprit",[10],4,481],["Azelf",[10],4,482],["Dialga",[16,14],4,483],["Palkia",[2,14],4,484],["Heatran",[1,16],4,485],["Regigigas",[0],4,486],["Giratina",[13,14],4,487],["Cresselia",[10],4,488],["Phione",[2],4,489],["Manaphy",[2],4,490],["Darkrai",[15],4,491],["Shaymin",[3],4,492],["Arceus",[0],4,493],["Victini",[10,1],5,494],["Snivy",[3],5,495],["Servine",[3],5,496],["Serperior",[3],5,497],["Tepig",[1],5,498],["Pignite",[1,6],5,499],["Emboar",[1,6],5,500],["Oshawott",[2],5,501],["Dewott",[2],5,502],["Samurott",[2],5,503],["Patrat",[0],5,504],["Watchog",[0],5,505],["Lillipup",[0],5,506],["Herdier",[0],5,507],["Stoutland",[0],5,508],["Purrloin",[15],5,509],["Liepard",[15],5,510],["Pansage",[3],5,511],["Simisage",[3],5,512],["Pansear",[1],5,513],["Simisear",[1],5,514],["Panpour",[2],5,515],["Simipour",[2],5,516],["Munna",[10],5,517],["Musharna",[10],5,518],["Pidove",[0,9],5,519],["Tranquill",[0,9],5,520],["Unfezant",[0,9],5,521],["Blitzle",[4],5,522],["Zebstrika",[4],5,523],["Roggenrola",[12],5,524],["Boldore",[12],5,525],["Gigalith",[12],5,526],["Woobat",[10,9],5,527],["Swoobat",[10,9],5,528],["Drilbur",[8],5,529],["Excadrill",[8,16],5,530],["Audino",[0],5,531],["Timburr",[6],5,532],["Gurdurr",[6],5,533],["Conkeldurr",[6],5,534],["Tympole",[2],5,535],["Palpitoad",[2,8],5,536],["Seismitoad",[2,8],5,537],["Throh",[6],5,538],["Sawk",[6],5,539],["Sewaddle",[11,3],5,540],["Swadloon",[11,3],5,541],["Leavanny",[11,3],5,542],["Venipede",[11,7],5,543],["Whirlipede",[11,7],5,544],["Scolipede",[11,7],5,545],["Cottonee",[3,17],5,546],["Whimsicott",[3,17],5,547],["Petilil",[3],5,548],["Lilligant",[3],5,549],["Basculin",[2],5,550],["Sandile",[8,15],5,551],["Krokorok",[8,15],5,552],["Krookodile",[8,15],5,553],["Darumaka",[1],5,554],["Darmanitan",[1],5,555],["Maractus",[3],5,556],["Dwebble",[11,12],5,557],["Crustle",[11,12],5,558],["Scraggy",[15,6],5,559],["Scrafty",[15,6],5,560],["Sigilyph",[10,9],5,561],["Yamask",[13],5,562],["Cofagrigus",[13],5,563],["Tirtouga",[2,12],5,564],["Carracosta",[2,12],5,565],["Archen",[12,9],5,566],["Archeops",[12,9],5,567],["Trubbish",[7],5,568],["Garbodor",[7],5,569],["Zorua",[15],5,570],["Zoroark",[15],5,571],["Minccino",[0],5,572],["Cinccino",[0],5,573],["Gothita",[10],5,574],["Gothorita",[10],5,575],["Gothitelle",[10],5,576],["Solosis",[10],5,577],["Duosion",[10],5,578],["Reuniclus",[10],5,579],["Ducklett",[2,9],5,580],["Swanna",[2,9],5,581],["Vanillite",[5],5,582],["Vanillish",[5],5,583],["Vanilluxe",[5],5,584],["Deerling",[0,3],5,585],["Sawsbuck",[0,3],5,586],["Emolga",[4,9],5,587],["Karrablast",[11],5,588],["Escavalier",[11,16],5,589],["Foongus",[3,7],5,590],["Amoonguss",[3,7],5,591],["Frillish",[2,13],5,592],["Jellicent",[2,13],5,593],["Alomomola",[2],5,594],["Joltik",[11,4],5,595],["Galvantula",[11,4],5,596],["Ferroseed",[3,16],5,597],["Ferrothorn",[3,16],5,598],["Klink",[16],5,599],["Klang",[16],5,600],["Klinklang",[16],5,601],["Tynamo",[4],5,602],["Eelektrik",[4],5,603],["Eelektross",[4],5,604],["Elgyem",[10],5,605],["Beheeyem",[10],5,606],["Litwick",[13,1],5,607],["Lampent",[13,1],5,608],["Chandelure",[13,1],5,609],["Axew",[14],5,610],["Fraxure",[14],5,611],["Haxorus",[14],5,612],["Cubchoo",[5],5,613],["Beartic",[5],5,614],["Cryogonal",[5],5,615],["Shelmet",[11],5,616],["Accelgor",[11],5,617],["Stunfisk",[8,4],5,618],["Mienfoo",[6],5,619],["Mienshao",[6],5,620],["Druddigon",[14],5,621],["Golett",[8,13],5,622],["Golurk",[8,13],5,623],["Pawniard",[15,16],5,624],["Bisharp",[15,16],5,625],["Bouffalant",[0],5,626],["Rufflet",[0,9],5,627],["Braviary",[0,9],5,628],["Vullaby",[15,9],5,629],["Mandibuzz",[15,9],5,630],["Heatmor",[1],5,631],["Durant",[11,16],5,632],["Deino",[15,14],5,633],["Zweilous",[15,14],5,634],["Hydreigon",[15,14],5,635],["Larvesta",[11,1],5,636],["Volcarona",[11,1],5,637],["Cobalion",[16,6],5,638],["Terrakion",[12,6],5,639],["Virizion",[3,6],5,640],["Tornadus",[9],5,641],["Thundurus",[4,9],5,642],["Reshiram",[14,1],5,643],["Zekrom",[14,4],5,644],["Landorus",[8,9],5,645],["Kyurem",[14,5],5,646],["Keldeo",[2,6],5,647],["Meloetta",[0,10],5,648],["Genesect",[11,16],5,649],["Chespin",[3],6,650],["Quilladin",[3],6,651],["Chesnaught",[3,6],6,652],["Fennekin",[1],6,653],["Braixen",[1],6,654],["Delphox",[1,10],6,655],["Froakie",[2],6,656],["Frogadier",[2],6,657],["Greninja",[2,15],6,658],["Bunnelby",[0],6,659],["Diggersby",[0,8],6,660],["Fletchling",[0,9],6,661],["Fletchinder",[1,9],6,662],["Talonflame",[1,9],6,663],["Scatterbug",[11],6,664],["Spewpa",[11],6,665],["Vivillon",[11,9],6,666],["Litleo",[1,0],6,667],["Pyroar",[1,0],6,668],["Flabébé",[17],6,669],["Floette",[17],6,670],["Florges",[17],6,671],["Skiddo",[3],6,672],["Gogoat",[3],6,673],["Pancham",[6],6,674],["Pangoro",[6,15],6,675],["Furfrou",[0],6,676],["Espurr",[10],6,677],["Meowstic",[10],6,678],["Honedge",[16,13],6,679],["Doublade",[16,13],6,680],["Aegislash",[16,13],6,681],["Spritzee",[17],6,682],["Aromatisse",[17],6,683],["Swirlix",[17],6,684],["Slurpuff",[17],6,685],["Inkay",[15,10],6,686],["Malamar",[15,10],6,687],["Binacle",[12,2],6,688],["Barbaracle",[12,2],6,689],["Skrelp",[7,2],6,690],["Dragalge",[7,14],6,691],["Clauncher",[2],6,692],["Clawitzer",[2],6,693],["Helioptile",[4,0],6,694],["Heliolisk",[4,0],6,695],["Tyrunt",[12,14],6,696],["Tyrantrum",[12,14],6,697],["Amaura",[12,5],6,698],["Aurorus",[12,5],6,699],["Sylveon",[17],6,700],["Hawlucha",[6,9],6,701],["Dedenne",[4,17],6,702],["Carbink",[12,17],6,703],["Goomy",[14],6,704],["Sliggoo",[14],6,705],["Goodra",[14],6,706],["Klefki",[16,17],6,707],["Phantump",[13,3],6,708],["Trevenant",[13,3],6,709],["Pumpkaboo",[13,3],6,710],["Gourgeist",[13,3],6,711],["Bergmite",[5],6,712],["Avalugg",[5],6,713],["Noibat",[9,14],6,714],["Noivern",[9,14],6,715],["Xerneas",[17],6,716],["Yveltal",[15,9],6,717],["Zygarde",[14,8],6,718],["Diancie",[12,17],6,719],["Hoopa",[10,13],6,720],["Volcanion",[1,2],6,721],["Rowlet",[3,9],7,722],["Dartrix",[3,9],7,723],["Decidueye",[3,13],7,724],["Litten",[1],7,725],["Torracat",[1],7,726],["Incineroar",[1,15],7,727],["Popplio",[2],7,728],["Brionne",[2],7,729],["Primarina",[2,17],7,730],["Pikipek",[0,9],7,731],["Trumbeak",[0,9],7,732],["Toucannon",[0,9],7,733],["Yungoos",[0],7,734],["Gumshoos",[0],7,735],["Grubbin",[11],7,736],["Charjabug",[11,4],7,737],["Vikavolt",[11,4],7,738],["Crabrawler",[6],7,739],["Crabominable",[6,5],7,740],["Oricorio",[1,9],7,741],["Cutiefly",[11,17],7,742],["Ribombee",[11,17],7,743],["Rockruff",[12],7,744],["Lycanroc",[12],7,745],["Wishiwashi",[2],7,746],["Mareanie",[7,2],7,747],["Toxapex",[7,2],7,748],["Mudbray",[8],7,749],["Mudsdale",[8],7,750],["Dewpider",[2,11],7,751],["Araquanid",[2,11],7,752],["Fomantis",[3],7,753],["Lurantis",[3],7,754],["Morelull",[3,17],7,755],["Shiinotic",[3,17],7,756],["Salandit",[7,1],7,757],["Salazzle",[7,1],7,758],["Stufful",[0,6],7,759],["Bewear",[0,6],7,760],["Bounsweet",[3],7,761],["Steenee",[3],7,762],["Tsareena",[3],7,763],["Comfey",[17],7,764],["Oranguru",[0,10],7,765],["Passimian",[6],7,766],["Wimpod",[11,2],7,767],["Golisopod",[11,2],7,768],["Sandygast",[13,8],7,769],["Palossand",[13,8],7,770],["Pyukumuku",[2],7,771],["Type: Null",[0],7,772],["Silvally",[0],7,773],["Minior",[12,9],7,774],["Komala",[0],7,775],["Turtonator",[1,14],7,776],["Togedemaru",[4,16],7,777],["Mimikyu",[13,17],7,778],["Bruxish",[2,10],7,779],["Drampa",[0,14],7,780],["Dhelmise",[13,3],7,781],["Jangmo-o",[14],7,782],["Hakamo-o",[14,6],7,783],["Kommo-o",[14,6],7,784],["Tapu Koko",[4,17],7,785],["Tapu Lele",[10,17],7,786],["Tapu Bulu",[3,17],7,787],["Tapu Fini",[2,17],7,788],["Cosmog",[10],7,789],["Cosmoem",[10],7,790],["Solgaleo",[10,16],7,791],["Lunala",[10,13],7,792],["Nihilego",[12,7],7,793],["Buzzwole",[11,6],7,794],["Pheromosa",[11,6],7,795],["Xurkitree",[4],7,796],["Celesteela",[16,9],7,797],["Kartana",[3,16],7,798],["Guzzlord",[15,14],7,799],["Necrozma",[10],7,800],["Magearna",[16,17],7,801],["Marshadow",[6,13],7,802],["Poipole",[7],7,803],["Naganadel",[7,14],7,804],["Stakataka",[12,16],7,805],["Blacephalon",[1,13],7,806],["Zeraora",[4],7,807],["Meltan",[16],7,808],["Melmetal",[16],7,809],["Grookey",[3],8,810],["Thwackey",[3],8,811],["Rillaboom",[3],8,812],["Scorbunny",[1],8,813],["Raboot",[1],8,814],["Cinderace",[1],8,815],["Sobble",[2],8,816],["Drizzile",[2],8,817],["Inteleon",[2],8,818],["Skwovet",[0],8,819],["Greedent",[0],8,820],["Rookidee",[9],8,821],["Corvisquire",[9],8,822],["Corviknight",[9,16],8,823],["Blipbug",[11],8,824],["Dottler",[11,10],8,825],["Orbeetle",[11,10],8,826],["Nickit",[15],8,827],["Thievul",[15],8,828],["Gossifleur",[3],8,829],["Eldegoss",[3],8,830],["Wooloo",[0],8,831],["Dubwool",[0],8,832],["Chewtle",[2],8,833],["Drednaw",[2,12],8,834],["Yamper",[4],8,835],["Boltund",[4],8,836],["Rolycoly",[12],8,837],["Carkol",[12,1],8,838],["Coalossal",[12,1],8,839],["Applin",[3,14],8,840],["Flapple",[3,14],8,841],["Appletun",[3,14],8,842],["Silicobra",[8],8,843],["Sandaconda",[8],8,844],["Cramorant",[9,2],8,845],["Arrokuda",[2],8,846],["Barraskewda",[2],8,847],["Toxel",[4,7],8,848],["Toxtricity",[4,7],8,849],["Sizzlipede",[1,11],8,850],["Centiskorch",[1,11],8,851],["Clobbopus",[6],8,852],["Grapploct",[6],8,853],["Sinistea",[13],8,854],["Polteageist",[13],8,855],["Hatenna",[10],8,856],["Hattrem",[10],8,857],["Hatterene",[10,17],8,858],["Impidimp",[15,17],8,859],["Morgrem",[15,17],8,860],["Grimmsnarl",[15,17],8,861],["Obstagoon",[15,0],8,862],["Perrserker",[16],8,863],["Cursola",[13],8,864],["Sirfetch’d",[6],8,865],["Mr. Rime",[5,10],8,866],["Runerigus",[8,13],8,867],["Milcery",[17],8,868],["Alcremie",[17],8,869],["Falinks",[6],8,870],["Pincurchin",[4],8,871],["Snom",[5,11],8,872],["Frosmoth",[5,11],8,873],["Stonjourner",[12],8,874],["Eiscue",[5],8,875],["Indeedee",[10,0],8,876],["Morpeko",[4,15],8,877],["Cufant",[16],8,878],["Copperajah",[16],8,879],["Dracozolt",[4,14],8,880],["Arctozolt",[4,5],8,881],["Dracovish",[2,14],8,882],["Arctovish",[2,5],8,883],["Duraludon",[16,14],8,884],["Dreepy",[14,13],8,885],["Drakloak",[14,13],8,886],["Dragapult",[14,13],8,887],["Zacian",[17],8,888],["Zamazenta",[6],8,889],["Eternatus",[7,14],8,890],["Kubfu",[6],8,891],["Urshifu",[6,15],8,892],["Zarude",[15,3],8,893],["Regieleki",[4],8,894],["Regidrago",[14],8,895],["Glastrier",[5],8,896],["Spectrier",[13],8,897],["Calyrex",[10,3],8,898],["Wyrdeer",[0,10],8,899],["Kleavor",[11,12],8,900],["Ursaluna",[8,0],8,901],["Basculegion",[2,13],8,902],["Sneasler",[6,7],8,903],["Overqwil",[15,7],8,904],["Enamorus",[17,9],8,905],["Sprigatito",[3],9,906],["Floragato",[3],9,907],["Meowscarada",[3,15],9,908],["Fuecoco",[1],9,909],["Crocalor",[1],9,910],["Skeledirge",[1,13],9,911],["Quaxly",[2],9,912],["Quaxwell",[2],9,913],["Quaquaval",[2,6],9,914],["Lechonk",[0],9,915],["Oinkologne",[0],9,916],["Tarountula",[11],9,917],["Spidops",[11],9,918],["Nymble",[11],9,919],["Lokix",[11,15],9,920],["Pawmi",[4],9,921],["Pawmo",[4,6],9,922],["Pawmot",[4,6],9,923],["Tandemaus",[0],9,924],["Maushold",[0],9,925],["Fidough",[17],9,926],["Dachsbun",[17],9,927],["Smoliv",[3,0],9,928],["Dolliv",[3,0],9,929],["Arboliva",[3,0],9,930],["Squawkabilly",[0,9],9,931],["Nacli",[12],9,932],["Naclstack",[12],9,933],["Garganacl",[12],9,934],["Charcadet",[1],9,935],["Armarouge",[1,10],9,936],["Ceruledge",[1,13],9,937],["Tadbulb",[4],9,938],["Bellibolt",[4],9,939],["Wattrel",[4,9],9,940],["Kilowattrel",[4,9],9,941],["Maschiff",[15],9,942],["Mabosstiff",[15],9,943],["Shroodle",[7,0],9,944],["Grafaiai",[7,0],9,945],["Bramblin",[3,13],9,946],["Brambleghast",[3,13],9,947],["Toedscool",[8,3],9,948],["Toedscruel",[8,3],9,949],["Klawf",[12],9,950],["Capsakid",[3],9,951],["Scovillain",[3,1],9,952],["Rellor",[11],9,953],["Rabsca",[11,10],9,954],["Flittle",[10],9,955],["Espathra",[10],9,956],["Tinkatink",[17,16],9,957],["Tinkatuff",[17,16],9,958],["Tinkaton",[17,16],9,959],["Wiglett",[2],9,960],["Wugtrio",[2],9,961],["Bombirdier",[9,15],9,962],["Finizen",[2],9,963],["Palafin",[2],9,964],["Varoom",[16,7],9,965],["Revavroom",[16,7],9,966],["Cyclizar",[14,0],9,967],["Orthworm",[16],9,968],["Glimmet",[12,7],9,969],["Glimmora",[12,7],9,970],["Greavard",[13],9,971],["Houndstone",[13],9,972],["Flamigo",[9,6],9,973],["Cetoddle",[5],9,974],["Cetitan",[5],9,975],["Veluza",[2,10],9,976],["Dondozo",[2],9,977],["Tatsugiri",[14,2],9,978],["Annihilape",[6,13],9,979],["Clodsire",[7,8],9,980],["Farigiraf",[0,10],9,981],["Dudunsparce",[0],9,982],["Kingambit",[15,16],9,983],["Great Tusk",[8,6],9,984],["Scream Tail",[17,10],9,985],["Brute Bonnet",[3,15],9,986],["Flutter Mane",[13,17],9,987],["Slither Wing",[11,6],9,988],["Sandy Shocks",[4,8],9,989],["Iron Treads",[8,16],9,990],["Iron Bundle",[5,2],9,991],["Iron Hands",[6,4],9,992],["Iron Jugulis",[15,9],9,993],["Iron Moth",[1,7],9,994],["Iron Thorns",[12,4],9,995],["Frigibax",[14,5],9,996],["Arctibax",[14,5],9,997],["Baxcalibur",[14,5],9,998],["Gimmighoul",[13],9,999],["Gholdengo",[16,13],9,1000],["Wo-Chien",[15,3],9,1001],["Chien-Pao",[15,5],9,1002],["Ting-Lu",[15,8],9,1003],["Chi-Yu",[15,1],9,1004],["Roaring Moon",[14,15],9,1005],["Iron Valiant",[17,6],9,1006],["Koraidon",[6,14],9,1007],["Miraidon",[4,14],9,1008],["Walking Wake",[2,14],9,1009],["Iron Leaves",[3,10],9,1010],["Dipplin",[3,14],9,1011],["Poltchageist",[3,13],9,1012],["Sinistcha",[3,13],9,1013],["Okidogi",[7,6],9,1014],["Munkidori",[7,10],9,1015],["Fezandipiti",[7,17],9,1016],["Ogerpon",[3],9,1017],["Archaludon",[16,14],9,1018],["Hydrapple",[3,14],9,1019],["Gouging Fire",[1,14],9,1020],["Raging Bolt",[4,14],9,1021],["Iron Boulder",[12,10],9,1022],["Iron Crown",[16,10],9,1023],["Terapagos",[0],9,1024],["Pecharunt",[7,13],9,1025],["Browt",[3],10,0],["Pombon",[1],10,0],["Gecqua",[2],10,0]],"forms":[["Sandy Wormadam",[11,8],413],["Trash Wormadam",[11,16],413],["Sky Shaymin",[3,9],492],["Heat Rotom",[4,1],479],["Wash Rotom",[4,2],479],["Frost Rotom",[4,5],479],["Fan Rotom",[4,9],479],["Mow Rotom",[4,3],479],["Sunny Castform",[1],351],["Rainy Castform",[2],351],["Snowy Castform",[5],351],["Zen Darmanitan",[1,10],555],["Pirouette Meloetta",[0,6],648],["Mega Charizard X",[1,14],6],["Mega Pinsir",[11,9],127],["Mega Gyarados",[2,15],130],["Mega Mewtwo X",[10,6],150],["Mega Ampharos",[4,14],181],["Mega Aggron",[16],306],["Mega Sceptile",[3,14],254],["Mega Altaria",[14,17],334],["Mega Audino",[0,17],531],["Primal Groudon",[8,1],383],["Hoopa Unbound",[10,15],720],["Mega Lopunny",[0,6],428],["Rattata de Alola",[15,0],19],["Raticate de Alola",[15,0],20],["Raichu de Alola",[4,10],26],["Sandshrew de Alola",[5,16],27],["Sandslash de Alola",[5,16],28],["Vulpix de Alola",[5],37],["Ninetales de Alola",[5,17],38],["Diglett de Alola",[8,16],50],["Dugtrio de Alola",[8,16],51],["Meowth de Alola",[15],52],["Persian de Alola",[15],53],["Geodude de Alola",[12,4],74],["Graveler de Alola",[12,4],75],["Golem de Alola",[12,4],76],["Grimer de Alola",[7,15],88],["Muk de Alola",[7,15],89],["Exeggutor de Alola",[3,14],103],["Marowak de Alola",[1,13],105],["Pom-pom Oricorio",[4,9],741],["Pa’u Oricorio",[10,9],741],["Sensu Oricorio",[13,9],741],["Dusk Necrozma",[10,16],800],["Dawn Necrozma",[10,13],800],["Ultra Necrozma",[10,14],800],["Meowth de Galar",[16],52],["Ponyta de Galar",[10],77],["Rapidash de Galar",[10,17],78],["Slowpoke de Galar",[10],79],["Slowbro de Galar",[7,10],80],["Farfetch’d de Galar",[6],83],["Weezing de Galar",[7,17],110],["Mr. Mime de Galar",[5,10],122],["Articuno de Galar",[10,9],144],["Zapdos de Galar",[6,9],145],["Moltres de Galar",[15,9],146],["Slowking de Galar",[7,10],199],["Corsola de Galar",[13],222],["Zigzagoon de Galar",[15,0],263],["Linoone de Galar",[15,0],264],["Darumaka de Galar",[5],554],["Darmanitan de Galar",[5],555],["Darmanitan de Galar (Zen)",[5,1],555],["Yamask de Galar",[8,13],562],["Stunfisk de Galar",[8,16],618],["Crowned Zacian",[17,16],888],["Crowned Zamazenta",[6,16],889],["Rapid Strike Urshifu",[6,2],892],["Ice Calyrex",[10,5],898],["Shadow Calyrex",[10,13],898],["Growlithe de Hisui",[1,12],58],["Arcanine de Hisui",[1,12],59],["Voltorb de Hisui",[4,3],100],["Electrode de Hisui",[4,3],101],["Typhlosion de Hisui",[1,13],157],["Qwilfish de Hisui",[15,7],211],["Sneasel de Hisui",[6,7],215],["Samurott de Hisui",[2,15],503],["Lilligant de Hisui",[3,6],549],["Zorua de Hisui",[0,13],570],["Zoroark de Hisui",[0,13],571],["Braviary de Hisui",[10,9],628],["Sliggoo de Hisui",[16,14],705],["Goodra de Hisui",[16,14],706],["Avalugg de Hisui",[5,12],713],["Decidueye de Hisui",[3,6],724],["Tauros de Paldea (Combat Breed)",[6],128],["Tauros de Paldea (Blaze Breed)",[6,1],128],["Tauros de Paldea (Aqua Breed)",[6,2],128],["Wooper de Paldea",[7,8],194],["Wellspring Mask Ogerpon",[3,2],1017],["Hearthflame Mask Ogerpon",[3,1],1017],["Cornerstone Mask Ogerpon",[3,12],1017],["Mega Clefable",[17,9],36],["Mega Meganium",[3,17],154],["Mega Feraligatr",[2,14],160],["Mega Barbaracle",[12,6],689],["Mega Chimecho",[10,16],358],["Mega Absol Z",[15,13],359],["Mega Staraptor",[6,9],398],["Mega Garchomp Z",[14],445],["Mega Golisopod",[11,16],768]]};
+const TYPES = DATA.types;
+const TCOL = ["#9fa19f","#e62829","#2980ef","#3fa129","#fac000","#3dcef3","#ff8000","#9141cb","#915121","#81b9ef","#ef4179","#91a119","#afa981","#704170","#5060e1","#624d4e","#60a1b8","#ef70ef"];
+// entradas: base [nome, tipos, geração, nº] e formas [nome, tipos, nº da espécie]
+const ENTRIES = [];
+const BY_SPECIES = {};
+DATA.base.forEach((b,i)=>{const sid=b[3]||(1026+i-1025);const e={name:b[0],t:b[1],sid,form:false,gen:b[2]};ENTRIES.push(e);(BY_SPECIES[sid]=BY_SPECIES[sid]||[]).push(e)});
+const SPECIES_NAME = {};ENTRIES.forEach(e=>SPECIES_NAME[e.sid]=e.name);
+DATA.forms.forEach(f=>{const e={name:f[0],t:f[1],sid:f[2],form:true};ENTRIES.push(e);BY_SPECIES[f[2]].push(e)});
+const norm=s=>s.toLowerCase().replace(/♀/g,"f").replace(/♂/g,"m").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const INDEX = {};Object.entries(SPECIES_NAME).forEach(([sid,n])=>INDEX[norm(n)]=+sid);
+// apelidos úteis
+INDEX["nidoranfemea"]=29;INDEX["nidoranmacho"]=32;INDEX["nidoran"]=29;INDEX["mrmime"]=122;INDEX["mimejr"]=439;
+
+const store={get(k,d){try{const v=localStorage.getItem("pk_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("pk_"+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({n:3,goal:10,forms:true,lvl:"medio",names:[]},store.get("cfg",{}));
+const save=()=>store.set("cfg",S);
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=t=>t.slice().sort((a,b)=>a-b).join("-");
+let G=null,C=null;
+
+function show(id){["scrConfig","scrNames","scrPlay","scrEnd"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function mk(b){const el=document.createElement("button");el.className="btn"+(b.cls?" "+b.cls:"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;return el}
+function cta(btns){const c=$("cta");c.innerHTML="";btns.forEach(b=>{if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";c.appendChild(d);return}
+  if(b.row){const r=document.createElement("div");r.className="row2";b.row.forEach(x=>r.appendChild(mk(x)));c.appendChild(r);return}c.appendChild(mk(b))})}
+let armedId=null,armT=null;
+function armed(id,label,fn){if(armedId===id){clearTimeout(armT);armedId=null;fn();return}armedId=id;$(id).textContent="Confirmar?";clearTimeout(armT);armT=setTimeout(()=>{armedId=null;if($(id))$(id).textContent=label},3000)}
+(function(){let a=0,t;const b=$("homeBtn");b.onclick=()=>{if(a){location.href="index.html";return}a=1;b.textContent="Sair do jogo?";clearTimeout(t);t=setTimeout(()=>{a=0;b.textContent="‹ Jogos"},2500)}})();
+const badge=(t,sm)=>`<span class="tb${sm?" sm":""}" style="background:${TCOL[t]}">${TYPES[t]}</span>`;
+
+/* CONFIG */
+const GOALS=[5,10,15,20,0];
+// Dificuldade: quantos Pokémon a tipagem precisa ter para ser sorteada.
+const LEVELS={facil:{t:"Fácil",min:10},medio:{t:"Médio",min:4},dificil:{t:"Difícil",min:1}};
+function combosFor(forms,lvl){
+  const by={};ENTRIES.filter(e=>forms||!e.form).forEach(e=>{const k=key(e.t);(by[k]=by[k]||[]).push(e)});
+  Object.keys(by).forEach(k=>{if(by[k].length<LEVELS[lvl].min)delete by[k]});return by}
+function renderConfig(){
+  $("qty").innerHTML=[2,3,4,5,6].map(n=>`<button class="${S.n===n?"on":""}" data-n="${n}">${n}</button>`).join("");
+  $("qty").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;renderConfig()});
+  const gi=GOALS.indexOf(S.goal);$("gVal").textContent=S.goal||"∞";$("gMinus").disabled=gi<=0;$("gPlus").disabled=gi>=GOALS.length-1;
+  $("gInfo").textContent=S.goal?`quem fizer ${S.goal} primeiro vence`:"sem limite, encerra quando quiser";
+  $("fSw").classList.toggle("on",S.forms);
+  $("lvl").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button class="${S.lvl===k?"on":""}" data-l="${k}">${l.t}</button>`).join("");
+  $("lvl").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.lvl=b.dataset.l;renderConfig()});
+  $("lInfo").textContent=S.lvl==="dificil"?"qualquer tipagem, até as que só têm um Pokémon":`só tipagens com ${LEVELS[S.lvl].min} ou mais Pokémon`;
+  const nCombos=Object.keys(combosFor(S.forms,S.lvl)).length;
+  $("dataInfo").textContent=`Base: ${DATA.base.length} Pokémon (Gen 1 a 9 completas + 3 iniciais já anunciados da Gen 10)${S.forms?` e ${DATA.forms.length} formas com tipos diferentes`:""} · ${nCombos} tipagens possíveis.`;
+  save();
+}
+
+$("gMinus").onclick=()=>{S.goal=GOALS[GOALS.indexOf(S.goal)-1];renderConfig()};$("gPlus").onclick=()=>{S.goal=GOALS[GOALS.indexOf(S.goal)+1];renderConfig()};
+$("fToggle").onclick=()=>{S.forms=!S.forms;renderConfig()};
+function goConfig(){show("scrConfig");renderConfig();cta([{t:"Continuar",f:goNames}])}
+function goNames(){
+  show("scrNames");const box=$("names");box.innerHTML="";
+  for(let i=0;i<S.n;i++){const inp=document.createElement("input");inp.placeholder=`Treinador ${i+1}`;inp.maxLength=16;
+    inp.onkeydown=e=>{if(e.key==="Enter"){const nx=box.children[i+1];nx?nx.focus():inp.blur()}};box.appendChild(inp)}
+  Turma.ligar(box);
+  cta([{err:""},{t:"Começar",f:()=>{
+    const names=[...box.children].map((x,i)=>x.value.trim()||`Treinador ${i+1}`);const low=names.map(n=>n.toLowerCase());
+    if(new Set(low).size!==low.length){$("err").textContent="Tem nomes repetidos.";return}
+    S.names=names;save();G={names,pts:names.map(()=>0),forms:S.forms,lvl:S.lvl,goal:S.goal,used:new Set()};newDraw()}},{t:"Voltar",cls:"ghost",f:goConfig}]);
+}
+
+/* JOGO */
+function newDraw(){
+  const byCombo=combosFor(G.forms,G.lvl);
+  let keys=Object.keys(byCombo).filter(k=>!G.used.has(k));if(!keys.length){G.used.clear();keys=Object.keys(byCombo)}
+  const k=keys[rnd(keys.length)];G.used.add(k);
+  C={k,t:k.split("-").map(Number),answers:byCombo[k],solved:false,revealed:false,who:null,tried:new Set()};
+  renderPlay();
+}
+function renderScore(){
+  const top=Math.max(...G.pts);
+  $("score").innerHTML=G.names.map((n,i)=>`<div class="sc${G.pts[i]===top&&top>0?" lead":""}"><div class="n">${esc(n)}</div><div class="p">${G.pts[i]}</div></div>`).join("");
+}
+function renderPlay(){
+  show("scrPlay");renderScore();
+  const t=C.t.length===1?[C.t[0],C.t[0]]:C.t;
+  $("badges").innerHTML=t.map(x=>badge(x)).join("");
+  $("pure").textContent=C.t.length===1?`Tipo ${TYPES[C.t[0]]} puro`:"";
+  $("askBox").classList.toggle("hidden",C.solved||C.revealed);
+  $("who").innerHTML=G.names.map((n,i)=>`<button class="chip${C.who===i?" on":""}" data-i="${i}"${C.tried.has(i)?" disabled":""}>${esc(n)}</button>`).join("");
+  $("who").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{C.who=+c.dataset.i;renderPlay();$("ans").focus()});
+  if(!C.solved&&!C.revealed){$("res").innerHTML="";$("reveal").innerHTML=""}
+  if(C.solved||C.revealed){
+    cta([{t:"Próxima tipagem",f:newDraw},{row:[{t:C.revealed?"Opções abertas":"Ver todas as opções",cls:"ghost",f:()=>{doReveal(false)}},{t:"Encerrar",cls:"ghost",id:"bEnd",f:()=>armed("bEnd","Encerrar",goEnd)}]}]);
+  } else {
+    cta([{row:[{t:"Revelar",cls:"ghost",id:"bRev",f:()=>armed("bRev","Revelar",()=>doReveal(true))},{t:"Pular",cls:"ghost",id:"bSkip",f:()=>armed("bSkip","Pular",newDraw)}]},{t:"Encerrar partida",cls:"ghost",id:"bEnd",f:()=>armed("bEnd","Encerrar partida",goEnd)}]);
+  }
+}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function suggest(q){let best=null,bd=9;for(const k in INDEX){const d=lev(q,k);if(d<bd){bd=d;best=k}}return bd<=(q.length>=6?2:1)?SPECIES_NAME[INDEX[best]]:null}
+function check(raw){
+  if(C.who===null){$("res").innerHTML=`<div class="res bad"><div class="h">Escolha quem vai responder.</div></div>`;return}
+  const q=norm(raw);if(!q)return;
+  const sid=INDEX[q];
+  if(!sid){const s=suggest(q);
+    $("res").innerHTML=`<div class="res bad"><div class="h">Não encontrei "${esc(raw)}"</div><div class="d">Confira a escrita. Ninguém perde ponto.</div>${s?`<button class="sug" id="sug">Você quis dizer <b>${esc(s)}</b>?</button>`:""}</div>`;
+    if(s)$("sug").onclick=()=>{$("ans").value=s;check(s)};return}
+  const vars=BY_SPECIES[sid].filter(e=>G.forms||!e.form);
+  const hit=vars.find(e=>key(e.t)===C.k);
+  const who=G.names[C.who];
+  if(hit){
+    G.pts[C.who]++;C.solved=true;
+    $("res").innerHTML=`<div class="res ok"><div class="h">✓ ${esc(hit.name)}! +1 para ${esc(who)}</div><div class="d">${hit.t.map(t=>badge(t,true)).join(" ")}${hit.form?" · forma alternativa":""}</div></div>`;
+    $("ans").value="";renderPlay();
+    if(G.goal&&G.pts[C.who]>=G.goal)setTimeout(goEnd,900);
+  } else {
+    C.tried.add(C.who);
+    $("res").innerHTML=`<div class="res bad"><div class="h">✗ Não é dessa tipagem</div><div class="d">${vars.map(v=>`<b>${esc(v.name)}</b>: ${v.t.map(t=>badge(t,true)).join(" ")}`).join("<br>")}</div><div class="d">${C.tried.size===G.names.length?"Ninguém acertou. Veja as opções:":`${esc(who)} fica fora desta tipagem. Outro jogador pode tentar.`}</div></div>`;
+    $("ans").value="";C.who=null;
+    if(C.tried.size===G.names.length)return doReveal(true);
+    $("who").querySelectorAll(".chip").forEach(c=>{c.classList.remove("on");c.disabled=C.tried.has(+c.dataset.i)});
+  }
+}
+$("ansBtn").onclick=()=>check($("ans").value);
+$("ans").onkeydown=e=>{if(e.key==="Enter")check($("ans").value)};
+function doReveal(stop){
+  if(stop)C.revealed=true;
+  const list=C.answers.slice().sort((a,b)=>(a.form-b.form)||(a.sid-b.sid));
+  $("reveal").innerHTML=`<h2>${list.length} ${list.length>1?"opções":"opção"} para essa tipagem</h2><div class="list">${list.map(e=>`<div class="li"><span class="num">#${e.sid>1025?"???":String(e.sid).padStart(4,"0")}</span><span class="nm">${esc(e.name)}</span>${e.form?`<span class="tag">forma</span>`:e.gen===10?`<span class="tag">Gen 10</span>`:""}</div>`).join("")}</div>`;
+  renderPlay();
+}
+function goEnd(){
+  show("scrEnd");const top=Math.max(...G.pts);const w=G.names.filter((_,i)=>G.pts[i]===top);
+  $("endName").textContent=top===0?"Ninguém pontuou":w.join(" e ");
+  $("endList").innerHTML=G.names.map((n,i)=>({n,p:G.pts[i]})).sort((a,b)=>b.p-a.p).map((x,k)=>`<div class="li"><span class="num">${k+1}º</span><span class="nm">${esc(x.n)}</span><span class="tag">${x.p} pts</span></div>`).join("");
+  cta([{t:"Jogar de novo",f:()=>{G.pts=G.names.map(()=>0);G.used.clear();newDraw()}},{t:"Novo jogo",cls:"ghost",f:goConfig}]);
+}
+goConfig();
+</script>
+</body>
+</html>
