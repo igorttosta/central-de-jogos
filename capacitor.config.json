@@ -1,0 +1,17 @@
+{
+  "appId": "com.igorttosta.centraldejogos",
+  "appName": "Central de Jogos",
+  "webDir": "www",
+  "backgroundColor": "#0e0d12",
+  "plugins": {
+    "SystemBars": { "style": "DARK" },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "shakeMenu": false,
+      "statsUrl": "",
+      "channelUrl": "",
+      "updateUrl": "",
+      "resetWhenUpdate": true
+    }
+  }
+}

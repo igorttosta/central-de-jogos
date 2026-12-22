@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Impostor</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<script src="turma.js"></script>
+<script src="app.js" defer></script>
+<style>
+  :root{
+    --bg:#0f0e13; --card:#1a1820; --line:#2c2934; --text:#f3f0ea; --muted:#9a95a3;
+    --accent:#ff4d4d; --accent2:#ffcf5a; --ok:#5ad19a; --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px}
+  body{min-height:100vh;background:
+    radial-gradient(600px 300px at 50% -80px, rgba(255,77,77,.18), transparent 70%), var(--bg)}
+  .wrap{max-width:480px;margin:0 auto;padding:24px 18px 230px}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:44px;letter-spacing:-1.5px;margin:4px 0 2px;text-align:center}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stepper{display:flex;align-items:center;justify-content:space-between}
+  .stepper .lbl{font-weight:600}
+  .stepper .lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  .stepper .ctrl{display:flex;align-items:center;gap:14px}
+  .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#24212b;color:var(--text);font-size:22px;cursor:pointer}
+  .stepper button:disabled{opacity:.3}
+  .stepper .val{font-family:"Bricolage Grotesque";font-size:28px;font-weight:800;min-width:30px;text-align:center}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  .seg{display:grid;gap:8px}
+  .seg.two{grid-template-columns:1fr 1fr}
+  .opt{border:1px solid var(--line);background:#201e26;border-radius:12px;padding:12px;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+  .opt b{display:block;font-weight:600}
+  .opt small{color:var(--muted);font-size:13px}
+  .opt.on{border-color:var(--accent);background:rgba(255,77,77,.12)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{border:1px solid var(--line);background:#201e26;color:var(--text);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+  .chip.on{background:var(--accent2);border-color:var(--accent2);color:#1b1500;font-weight:600}
+  .hint{color:var(--muted);font-size:13px;margin-top:8px}
+  .names{display:grid;gap:8px}
+  .names input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#201e26;color:var(--text);font:inherit}
+  .names input:focus{outline:none;border-color:var(--accent)}
+  .cta{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+  .cta .in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+  .btn{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--accent);color:#fff}
+  .btn.ghost{background:#24212b;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .btn:disabled{opacity:.4}
+  .err{color:var(--accent);font-size:14px;text-align:center;min-height:18px}
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pl{aspect-ratio:1.25;border-radius:var(--radius);border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px}
+  .pl .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;color:#111}
+  .pl .nm{font-weight:600;word-break:break-word;text-align:center}
+  .pl .st{font-size:12px;color:var(--muted)}
+  .pl.seen{opacity:.45}
+  .pl.seen .st{color:var(--ok)}
+  .banner{text-align:center;padding:18px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+  .banner .big{font-family:"Bricolage Grotesque";font-size:26px;font-weight:800;margin-top:4px}
+  .modal{position:fixed;inset:0;background:rgba(8,7,10,.96);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+  .modal.show{display:flex}
+  .box{width:100%;max-width:420px;text-align:center}
+  .box .who{color:var(--muted);font-size:15px}
+  .box .who b{color:var(--text);font-size:22px;display:block;margin-top:4px}
+  .reveal{margin:26px 0;border-radius:22px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:2px dashed var(--line);cursor:pointer;user-select:none}
+  .reveal .tap{color:var(--muted)}
+  .reveal .tap .ic{font-size:44px;display:block;margin-bottom:8px}
+  .reveal.crew{border:2px solid var(--ok);background:rgba(90,209,154,.08)}
+  .reveal.imp{border:2px solid var(--accent);background:rgba(255,77,77,.1)}
+  .reveal .lab{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+  .reveal .word{font-family:"Bricolage Grotesque";font-weight:800;font-size:40px;line-height:1.05;margin:8px 0;word-break:break-word}
+  .reveal.imp .word{color:var(--accent)}
+  .reveal .tip{margin-top:10px;font-size:16px;background:rgba(255,207,90,.12);color:var(--accent2);border-radius:10px;padding:8px 12px}
+  .result .word{font-family:"Bricolage Grotesque";font-size:32px;font-weight:800}
+  .pl.on{border-color:var(--accent2);background:rgba(255,207,90,.12)}
+  .pl.on .st{color:var(--accent2)}
+  .linha{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:6px}
+  .linha .nm{flex:1;font-weight:600}
+  .linha .v{font-family:"Bricolage Grotesque";font-weight:800;color:var(--accent2)}
+  .linha.imp{border-color:var(--accent)}
+  .hidden{display:none!important}
+
+  .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .wrap{padding-top:52px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- CONFIG -->
+  <section id="scrConfig">
+    <h1>Impos<span>tor</span></h1>
+    <p class="sub">Todo mundo recebe a mesma palavra. Menos um.</p>
+
+    <h2>Jogadores</h2>
+    <div class="card">
+      <div class="stepper">
+        <div class="lbl">Pessoas<small>de 3 a 12</small></div>
+        <div class="ctrl"><button id="pMinus">−</button><span class="val" id="pVal">4</span><button id="pPlus">+</button></div>
+      </div>
+      <div class="sep"></div>
+      <div class="stepper">
+        <div class="lbl">Impostores<small id="impInfo">máx. 1 com 4 pessoas</small></div>
+        <div class="ctrl"><button id="iMinus">−</button><span class="val" id="iVal">1</span><button id="iPlus">+</button></div>
+      </div>
+    </div>
+
+    <h2>Tema</h2>
+    <div class="seg two" id="modeSeg">
+      <button class="opt" data-v="livre"><b>Tema livre</b><small>Sorteia entre todos</small></button>
+      <button class="opt" data-v="fechado"><b>Escolher tema</b><small>Você seleciona</small></button>
+    </div>
+    <div id="themeBox" class="hidden">
+      <div class="chips" id="chips"></div>
+      <div class="hint">Pode marcar mais de um. A palavra sai de um deles.</div>
+    </div>
+
+    <h2>Dica do impostor</h2>
+    <div class="seg" id="hintSeg">
+      <button class="opt" data-v="nenhuma"><b>Sem dica</b><small>Só "Você é o impostor"</small></button>
+      <button class="opt" data-v="tema"><b>Dica do tema</b><small>Ex.: "Futebol (jogadores)"</small></button>
+      <button class="opt" data-v="facil"><b>Mais fácil</b><small>Ex.: "Jogou no Milan"</small></button>
+    </div>
+  </section>
+
+  <!-- NOMES -->
+  <section id="scrNames" class="hidden">
+    <h1>Quem <span>joga?</span></h1>
+    <p class="sub">Digite o nome de cada pessoa.</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <!-- RODADA -->
+  <section id="scrRound" class="hidden">
+    <div class="banner" id="banner">
+      <div class="who" style="color:var(--muted)">Toque no seu nome, veja e passe o celular</div>
+      <div class="big" id="progress">0 de 4 viram</div>
+    </div>
+    <div class="players" id="players"></div>
+  </section>
+
+  <!-- VOTAÇÃO -->
+  <section id="scrVote" class="hidden">
+    <div class="banner"><div class="who" id="vLbl" style="color:var(--muted)"></div><div class="big" id="vName"></div><div class="hint" id="vHint"></div></div>
+    <div class="players" id="vGrid"></div>
+  </section>
+
+  <!-- ÚLTIMA CHANCE -->
+  <section id="scrChance" class="hidden">
+    <h1>Pego no <span>flagra</span></h1>
+    <div class="banner"><div class="who" id="chLbl" style="color:var(--muted)"></div><div class="big" id="chName" style="color:var(--accent)"></div>
+      <div class="hint">Última chance: fale em voz alta qual é a palavra. Se acertar, ainda ganha 1 ponto.</div></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="scrResult" class="hidden result">
+    <h1>Fim da <span>rodada</span></h1>
+    <div class="banner"><div class="who">A palavra era</div><div class="word" id="resWord"></div><div class="hint" id="resTheme"></div></div>
+    <div class="banner"><div class="who" id="resImpLbl">O impostor era</div><div class="word" id="resImp" style="color:var(--accent)"></div><div class="hint" id="resHow"></div></div>
+    <div id="resVotesBox"><h2>Votos recebidos</h2><div id="resVotes"></div></div>
+    <div id="resScoreBox"><h2>Placar</h2><div id="resScore"></div>
+      <div class="hint">Votou no impostor: 1 ponto. Impostor que escapou: 2. Impostor pego que acertou a palavra: 1.</div></div>
+  </section>
+</div>
+
+<div class="cta"><div class="in" id="cta"></div></div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="who">Celular com<b id="mName"></b></div>
+    <div class="reveal" id="mReveal"></div>
+    <button class="btn" id="mBtn">Esconder e passar</button>
+  </div>
+</div>
+
+<script>
+const THEMES = {
+  "Futebol (jogadores)": [
+    ["Kaká","Jogou no Milan, melhor do mundo em 2007"],["Neymar","Camisa 10, jogou no Barça e PSG"],["Ronaldinho Gaúcho","Craque sorridente do Barcelona"],
+    ["Pelé","Maior ídolo da história do Santos"],["Messi","Argentino, ídolo do Barcelona"],["Cristiano Ronaldo","Português, ídolo do Real Madrid"],
+    ["Ronaldo Fenômeno","Camisa 9 do penta em 2002"],["Romário","Baixinho, artilheiro do tetra"],["Vini Jr.","Revelado no Flamengo, joga no Real Madrid"],
+    ["Zico","Maior ídolo do Flamengo"],["Mbappé","Atacante francês muito rápido"],["Gabigol","Atacante dos gols na Libertadores 2019"],
+    ["Marta","Rainha do futebol feminino"],["Cafu","Capitão que levantou a taça do penta"],["Roberto Carlos","Lateral do chute de falta fortíssimo"],
+    ["Haaland","Centroavante norueguês do Manchester City"],["Zidane","Craque francês, cabeçada na final de 2006"],["Rogério Ceni","Goleiro artilheiro do São Paulo"]
+  ],
+  "Times de futebol": [
+    ["Flamengo","Rubro-negro carioca"],["Corinthians","Timão do Parque São Jorge"],["Palmeiras","Verdão"],["São Paulo","Tricolor do Morumbi"],
+    ["Vasco","Cruz-maltino de São Januário"],["Grêmio","Tricolor gaúcho"],["Internacional","Colorado do Beira-Rio"],["Santos","Time do Pelé, o Peixe"],
+    ["Cruzeiro","A Raposa mineira"],["Atlético Mineiro","O Galo"],["Botafogo","Alvinegro da estrela solitária"],["Fluminense","Tricolor carioca"],
+    ["Barcelona","Joga no Camp Nou"],["Real Madrid","Os merengues"],["Bahia","Esquadrão de Aço"],["Boca Juniors","Argentino da Bombonera"]
+  ],
+  "Famosos": [
+    ["Anitta","Cantora do hit 'Envolver'"],["Xuxa","Rainha dos baixinhos"],["Silvio Santos","Dono do SBT, aviõezinhos de dinheiro"],
+    ["Faustão","Apresentador do 'Olha o que ele fez'"],["Ivete Sangalo","Cantora baiana de axé"],["Whindersson Nunes","Humorista e youtuber do Piauí"],
+    ["Gisele Bündchen","Supermodelo gaúcha"],["Ana Maria Braga","Apresentadora que tinha o Louro José"],["Luciano Huck","Apresentador do Domingão"],
+    ["Casimiro","Streamer famoso pelos reacts"],["Taylor Swift","Cantora pop americana da Eras Tour"],["Elon Musk","Dono da Tesla"],
+    ["Michael Jackson","Rei do Pop, moonwalk"],["Ayrton Senna","Piloto tricampeão de Fórmula 1"],["Gusttavo Lima","Sertanejo, 'o Embaixador'"],
+    ["Leonardo DiCaprio","Ator de Titanic"],["Shakira","Cantora colombiana"],["Marília Mendonça","Rainha da sofrência"]
+  ],
+  "Animais": [
+    ["Girafa","Pescoço muito comprido"],["Elefante","Tem tromba"],["Pinguim","Ave que não voa, vive no gelo"],["Tubarão","Predador do mar com barbatana"],
+    ["Leão","Rei da selva"],["Capivara","Maior roedor do mundo"],["Papagaio","Ave que imita a fala"],["Tartaruga","Anda devagar com casco"],
+    ["Macaco","Pula de galho em galho, come banana"],["Coruja","Ave noturna que gira a cabeça"],["Polvo","Oito tentáculos"],["Canguru","Pula e carrega filhote na bolsa"],
+    ["Camaleão","Muda de cor"],["Golfinho","Mamífero marinho muito inteligente"],["Zebra","Cavalo listrado"],["Morcego","Dorme de cabeça para baixo"],["Bicho-preguiça","Lentíssimo, vive em árvores"]
+  ],
+  "Comidas": [
+    ["Pizza","Massa redonda com queijo, vem em fatias"],["Brigadeiro","Docinho de chocolate de festa"],["Feijoada","Feijão preto com carnes de porco"],
+    ["Sushi","Arroz com peixe cru"],["Pão de queijo","Mineiro, feito de polvilho"],["Coxinha","Salgado de frango em forma de gota"],
+    ["Hambúrguer","Carne no pão com queijo"],["Açaí","Tigela roxa com granola"],["Pastel","Frito, clássico da feira"],["Lasanha","Camadas de massa com molho"],
+    ["Churrasco","Carne na brasa no fim de semana"],["Tapioca","Feita de goma, típica do Nordeste"],["Pipoca","Milho estourado do cinema"],
+    ["Strogonoff","Servido com batata palha"],["Acarajé","Bolinho baiano frito no dendê"],["Pudim","Sobremesa com calda de caramelo"]
+  ],
+  "Filmes e séries": [
+    ["Titanic","Navio que afunda"],["Harry Potter","Bruxo de óculos com cicatriz"],["Vingadores","Heróis da Marvel juntos"],["Toy Story","Brinquedos que ganham vida"],
+    ["O Rei Leão","Simba e Mufasa"],["Tropa de Elite","Capitão Nascimento"],["Cidade de Deus","Zé Pequeno"],["Stranger Things","Mundo Invertido"],
+    ["La Casa de Papel","Assalto com máscaras de Dalí"],["Friends","Seis amigos em Nova York"],["Breaking Bad","Professor de química vira criminoso"],
+    ["Shrek","Ogro verde do pântano"],["Procurando Nemo","Peixe-palhaço perdido"],["Jurassic Park","Parque de dinossauros"],["Star Wars","Jedis e sabres de luz"],
+    ["Round 6","Jogos infantis mortais na Coreia"],["O Auto da Compadecida","João Grilo e Chicó"]
+  ],
+  "Países e cidades": [
+    ["Paris","Torre Eiffel"],["Rio de Janeiro","Cristo Redentor"],["Nova York","Estátua da Liberdade"],["Egito","Pirâmides"],["Japão","Tóquio e sushi"],
+    ["Itália","Coliseu e macarrão"],["Londres","Big Ben"],["Argentina","Vizinho do Brasil, terra do Messi"],["Salvador","Pelourinho"],
+    ["Fernando de Noronha","Ilha paradisíaca de Pernambuco"],["Las Vegas","Cidade dos cassinos"],["China","Grande Muralha"],["Portugal","Lisboa e bacalhau"],
+    ["Gramado","Serra gaúcha, Natal Luz"],["Dubai","Prédio mais alto do mundo"]
+  ],
+  "Lugares": [
+    ["Praia","Areia e mar"],["Hospital","Médicos e enfermeiros"],["Escola","Professores e alunos"],["Aeroporto","Embarque e decolagem"],
+    ["Shopping","Lojas e praça de alimentação"],["Cinema","Tela grande no escuro"],["Academia","Musculação e esteira"],["Padaria","Pão francês quentinho"],
+    ["Supermercado","Carrinho e caixa"],["Estádio","Torcida e gramado"],["Farmácia","Onde se compra remédio"],["Zoológico","Animais para visitar"],
+    ["Biblioteca","Livros e silêncio"],["Parque de diversões","Montanha-russa"],["Restaurante","Garçom e cardápio"]
+  ],
+  "Profissões": [
+    ["Médico","Jaleco e consulta"],["Bombeiro","Apaga incêndios"],["Policial","Viatura e distintivo"],["Professor","Dá aula"],["Dentista","Cuida dos dentes"],
+    ["Chef de cozinha","Comanda a cozinha do restaurante"],["Piloto de avião","Comanda a cabine"],["Astronauta","Vai para o espaço"],["Veterinário","Médico de animais"],
+    ["Advogado","Defende clientes no tribunal"],["Palhaço","Faz graça no circo"],["Motorista de app","Faz corridas pelo celular"],["Programador","Escreve código"],
+    ["Mecânico","Conserta carros"],["Cabeleireiro","Corta cabelo"],["Garçom","Leva os pratos à mesa"]
+  ],
+  "Objetos": [
+    ["Celular","Você usa o dia todo para mensagens"],["Guarda-chuva","Protege da chuva"],["Escova de dente","Usada depois de comer"],["Geladeira","Mantém a comida gelada"],
+    ["Óculos","Ajuda a enxergar"],["Relógio","Marca as horas"],["Chave","Abre a porta"],["Travesseiro","Vai debaixo da cabeça para dormir"],
+    ["Controle remoto","Muda o canal da TV"],["Mochila","Carrega nas costas"],["Tesoura","Corta papel"],["Espelho","Mostra seu reflexo"],
+    ["Vassoura","Varre o chão"],["Micro-ondas","Esquenta comida em minutos"],["Fone de ouvido","Música só para você"]
+  ],
+  "Marcas": [
+    ["Coca-Cola","Refrigerante de lata vermelha"],["McDonald's","Big Mac"],["Apple","Faz o iPhone"],["Nike","Logo do 'check'"],["Netflix","Streaming de filmes e séries"],
+    ["Havaianas","Chinelo brasileiro"],["Google","Buscador mais usado"],["Samsung","Celulares Galaxy"],["Nubank","Cartão roxo"],["iFood","Delivery de comida"],
+    ["Adidas","Três listras"],["Lego","Blocos de montar"],["Ferrari","Carro esportivo vermelho italiano"],["Amazon","Loja online com entrega rápida"],["WhatsApp","Mensagens com balão verde"]
+  ],
+  "Esportes": [
+    ["Vôlei","Rede, saque e cortada"],["Basquete","Bola na cesta"],["Natação","Piscina e raias"],["Tênis","Raquete e bolinha amarela"],["Surfe","Pegar ondas"],
+    ["Skate","Manobras sobre rodinhas"],["Boxe","Luvas e ringue"],["Fórmula 1","Carros de corrida e pit stop"],["Judô","Kimono e faixa"],["Xadrez","Rei, rainha e xeque-mate"],
+    ["Ciclismo","Pedalar longas distâncias"],["Golfe","Taco e buraco"],["Maratona","Corrida de 42 km"],["Ginástica artística","Rebeca Andrade"],["Capoeira","Berimbau e ginga"]
+  ],
+  "Pokémon": [
+    ["Pikachu","Rato elétrico amarelo, mascote da franquia"],["Charizard","Dragão laranja que cospe fogo, evolução de Charmander"],["Bulbasaur","Inicial de planta com um bulbo nas costas"],
+    ["Squirtle","Tartaruga inicial de água"],["Mewtwo","Clone psíquico lendário criado em laboratório"],["Mew","Pokémon rosa, ancestral de todos"],
+    ["Eevee","Evolui em oito formas diferentes"],["Snorlax","Gigante dorminhoco que bloqueia o caminho"],["Jigglypuff","Canta e faz todo mundo dormir"],
+    ["Psyduck","Pato amarelo com dor de cabeça"],["Gengar","Fantasma roxo sorridente"],["Magikarp","Peixe que só sabe usar Splash"],
+    ["Gyarados","Serpente marinha que evolui de um peixe fraco"],["Lucario","Chacal azul que controla a aura"],["Meowth","Gato falante da Equipe Rocket"],
+    ["Onix","Cobra gigante feita de pedras"],["Lapras","Leva pessoas nas costas pelo mar"],["Ditto","Massa roxa que se transforma em qualquer um"],
+    ["Togepi","Bebê dentro de uma casca de ovo"],["Rayquaza","Dragão verde lendário que vive no céu"],["Greninja","Sapo ninja de água"],
+    ["Lugia","Lendário branco guardião dos mares"],["Machamp","Lutador com quatro braços"],["Dragonite","Dragão laranja simpático que voa"],
+    ["Arceus","Considerado o criador do universo Pokémon"],["Mimikyu","Se esconde debaixo de uma fantasia de Pikachu"]
+  ],
+  "Personagens": [
+    ["Bob Esponja","Mora num abacaxi no fundo do mar"],["Mickey","Rato mais famoso da Disney"],["Homem-Aranha","Solta teias"],["Batman","Herói de Gotham"],
+    ["Mônica","Dona do coelho Sansão"],["Cebolinha","Troca o R pelo L"],["Pikachu","Pokémon elétrico amarelo"],["Mario","Encanador de boné vermelho"],
+    ["Elsa","Rainha do gelo"],["Chaves","Mora no barril da vila"],["Homer Simpson","Pai careca amarelo que ama rosquinhas"],["Goku","Saiyajin de Dragon Ball"],
+    ["Saci","Folclore, uma perna só e gorro vermelho"],["Papai Noel","Bom velhinho do Natal"]
+  ]
+};
+const THEME_NAMES = Object.keys(THEMES);
+const COLORS = ["#ff8a8a","#ffcf5a","#5ad19a","#7ab8ff","#c49bff","#ff9ed8","#ffb26b","#7de3e3","#b6e36b","#f0a0a0","#a0b8ff","#e3c27d"];
+
+const store = {
+  get(k,d){try{const v=localStorage.getItem("imp_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("imp_"+k,JSON.stringify(v))}catch(e){}}
+};
+
+const S = Object.assign({
+  n:4, imp:1, mode:"livre", themes:[], hint:"tema", names:[]
+}, store.get("cfg",{}));
+let used = new Set(store.get("used",[]));
+let R = null; // rodada atual
+let P = {};   // placar da partida: nome -> pontos
+
+const $ = id => document.getElementById(id);
+const save = () => store.set("cfg", S);
+const maxImp = n => Math.max(1, Math.floor((n-1)/2));
+
+function show(id){
+  ["scrConfig","scrNames","scrRound","scrVote","scrChance","scrResult"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  window.scrollTo(0,0);
+}
+function cta(btns){
+  const c=$("cta"); c.innerHTML="";
+  btns.forEach(b=>{
+    if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";d.textContent=b.err;c.appendChild(d);return;}
+    const el=document.createElement("button");el.className="btn"+(b.ghost?" ghost":"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;c.appendChild(el);
+  });
+}
+
+/* ---------- CONFIG ---------- */
+function renderConfig(){
+  S.imp = Math.min(S.imp, maxImp(S.n));
+  $("pVal").textContent=S.n; $("iVal").textContent=S.imp;
+  $("pMinus").disabled=S.n<=3; $("pPlus").disabled=S.n>=12;
+  $("iMinus").disabled=S.imp<=1; $("iPlus").disabled=S.imp>=maxImp(S.n);
+  $("impInfo").textContent=`máx. ${maxImp(S.n)} com ${S.n} pessoas`;
+  document.querySelectorAll("#modeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.mode));
+  document.querySelectorAll("#hintSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.hint));
+  $("themeBox").classList.toggle("hidden", S.mode!=="fechado");
+  const ch=$("chips"); ch.innerHTML="";
+  THEME_NAMES.forEach(t=>{
+    const b=document.createElement("button");b.className="chip"+(S.themes.includes(t)?" on":"");b.textContent=t;
+    b.onclick=()=>{S.themes=S.themes.includes(t)?S.themes.filter(x=>x!==t):[...S.themes,t];save();renderConfig();};
+    ch.appendChild(b);
+  });
+  save();
+}
+function goConfig(){
+  show("scrConfig"); renderConfig();
+  cta([{err:""},{t:"Continuar",f:()=>{
+    if(S.mode==="fechado" && !S.themes.length){$("err").textContent="Escolha pelo menos um tema.";return;}
+    goNames();
+  }}]);
+}
+$("pMinus").onclick=()=>{S.n=Math.max(3,S.n-1);renderConfig()};
+$("pPlus").onclick=()=>{S.n=Math.min(12,S.n+1);renderConfig()};
+$("iMinus").onclick=()=>{S.imp=Math.max(1,S.imp-1);renderConfig()};
+$("iPlus").onclick=()=>{S.imp=Math.min(maxImp(S.n),S.imp+1);renderConfig()};
+document.querySelectorAll("#modeSeg .opt").forEach(o=>o.onclick=()=>{S.mode=o.dataset.v;renderConfig()});
+document.querySelectorAll("#hintSeg .opt").forEach(o=>o.onclick=()=>{S.hint=o.dataset.v;renderConfig()});
+
+/* ---------- NOMES ---------- */
+function goNames(){
+  show("scrNames");
+  const box=$("names"); box.innerHTML="";
+  for(let i=0;i<S.n;i++){
+    const inp=document.createElement("input");inp.placeholder=`Jogador ${i+1}`;inp.maxLength=18;
+    inp.onkeydown=e=>{if(e.key==="Enter"){const nx=box.children[i+1];nx?nx.focus():inp.blur();}};
+    box.appendChild(inp);
+  }
+  Turma.ligar(box);
+  cta([{err:""},{t:"Sortear palavra",f:()=>{
+    const names=[...box.children].map((x,i)=>x.value.trim()||`Jogador ${i+1}`);
+    const low=names.map(n=>n.toLowerCase());
+    if(new Set(low).size!==low.length){$("err").textContent="Tem nomes repetidos.";return;}
+    S.names=names;save();P={};newRound();
+  }},{t:"Voltar",ghost:true,f:goConfig}]);
+}
+
+/* ---------- RODADA ---------- */
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let armedId=null, armT=null;
+function armed(id,label,fn){
+  if(armedId===id){clearTimeout(armT);armedId=null;fn();return}
+  armedId=id;$(id).textContent="Toque de novo para confirmar";clearTimeout(armT);
+  armT=setTimeout(()=>{armedId=null;if($(id))$(id).textContent=label},3000);
+}
+function pickWord(){
+  const pool = S.mode==="fechado" ? S.themes : THEME_NAMES;
+  let opts=[]; pool.forEach(t=>THEMES[t].forEach(([w,h])=>opts.push({t,w,h})));
+  let fresh=opts.filter(o=>!used.has(o.w));
+  if(!fresh.length){opts.forEach(o=>used.delete(o.w));fresh=opts;}
+  // sorteia o tema primeiro (todos com chance igual), depois a palavra
+  const themesLeft=[...new Set(fresh.map(o=>o.t))];
+  const t=themesLeft[rnd(themesLeft.length)];
+  const inT=fresh.filter(o=>o.t===t);
+  const pick=inT[rnd(inT.length)];
+  used.add(pick.w); store.set("used",[...used]);
+  return pick;
+}
+function newRound(){
+  const names=S.names.slice(0,S.n);
+  const idx=shuffle(names.map((_,i)=>i));
+  const imps=new Set(idx.slice(0,S.imp));
+  R={...pickWord(), names, imps, seen:new Set(), starter:rnd(names.length)};
+  goRound();
+}
+function goRound(){
+  show("scrRound");
+  const g=$("players"); g.innerHTML="";
+  R.names.forEach((nm,i)=>{
+    const b=document.createElement("button");b.className="pl"+(R.seen.has(i)?" seen":"");
+    b.innerHTML=`<div class="av" style="background:${COLORS[i%COLORS.length]}">${nm[0].toUpperCase()}</div><div class="nm"></div><div class="st">${R.seen.has(i)?"✓ já viu":"Toque para ver"}</div>`;
+    b.querySelector(".nm").textContent=nm;
+    b.onclick=()=>{ if(!R.seen.has(i)) openReveal(i); };
+    g.appendChild(b);
+  });
+  const all=R.seen.size===R.names.length;
+  $("progress").textContent = all ? `${R.names[R.starter]} começa!` : `${R.seen.size} de ${R.names.length} viram`;
+  $("banner").querySelector(".who").textContent = all ? "Todos viram. Cada um fala uma palavra, quem começa é:" : "Toque no seu nome, veja e passe o celular";
+  if(all){
+    cta([{t:"Votar no impostor",f:startVote},
+      {t:"Revelar sem votar",ghost:true,id:"revBtn",f:()=>armed("revBtn","Revelar sem votar",goResult)},
+      {t:"Nova rodada",ghost:true,id:"newBtn",f:()=>armed("newBtn","Nova rodada",newRound)}]);
+  }else{
+    cta([{t:"Reiniciar configurações",ghost:true,id:"cfgBtn",f:()=>armed("cfgBtn","Reiniciar configurações",goConfig)}]);
+  }
+}
+/* ---------- VOTAÇÃO ---------- */
+function startVote(){R.votes=R.names.map(()=>[]);goVote(0)}
+function goVote(i){ // passa o celular para a próxima pessoa
+  if(i>=R.names.length) return countVotes();
+  show("scrVote");
+  $("vLbl").textContent=`Voto ${i+1} de ${R.names.length}. Passe o celular para`;$("vName").textContent=R.names[i];
+  $("vHint").textContent="O voto é secreto."; $("vGrid").innerHTML="";
+  cta([{t:`Sou ${R.names[i]}, votar`,f:()=>openVote(i)},{t:"Cancelar votação",ghost:true,id:"vCancel",f:()=>armed("vCancel","Cancelar votação",goRound)}]);
+}
+function openVote(i){
+  const k=R.imps.size; let sel=[];
+  $("vLbl").textContent=`${R.names[i]}, escolha`;$("vName").textContent=k>1?`${k} suspeitos`:"Quem é o impostor?";$("vHint").textContent="";
+  cta([{t:"Confirmar voto",id:"vOk",f:()=>{R.votes[i]=sel;goVote(i+1)}}]);
+  const draw=()=>{
+    $("vOk").disabled=sel.length!==k;
+    const g=$("vGrid");g.innerHTML="";
+    R.names.forEach((nm,j)=>{ if(j===i) return;
+      const on=sel.includes(j),b=document.createElement("button");b.className="pl"+(on?" on":"");
+      b.innerHTML=`<div class="av" style="background:${COLORS[j%COLORS.length]}">${escapeHtml(nm[0].toUpperCase())}</div><div class="nm">${escapeHtml(nm)}</div><div class="st">${on?"✓ suspeito":"Toque para votar"}</div>`;
+      b.onclick=()=>{sel=on?sel.filter(x=>x!==j):[...sel,j].slice(-k);draw()};
+      g.appendChild(b);
+    });
+  };
+  draw();
+}
+const addPts=(i,n)=>{P[R.names[i]]=(P[R.names[i]]||0)+n};
+function countVotes(){
+  const k=R.imps.size, tot=R.names.map((_,j)=>R.votes.filter(v=>v.includes(j)).length);
+  R.tot=tot;
+  // São acusados os k mais votados. Quem empata na última vaga escapa.
+  const cut=tot.slice().sort((a,b)=>b-a)[k-1], atCut=tot.filter(t=>t>=cut).length;
+  const accused=tot.map((t,j)=>j).filter(j=>tot[j]>cut||(tot[j]===cut&&atCut===k));
+  R.caught=[...R.imps].filter(j=>accused.includes(j));
+  R.names.forEach((_,i)=>{ if(!R.imps.has(i)) addPts(i,R.votes[i].filter(j=>R.imps.has(j)).length); });
+  R.imps.forEach(j=>{ if(!R.caught.includes(j)) addPts(j,2); });
+  if(!R.caught.length) return goResult();
+  show("scrChance");
+  $("chLbl").textContent=R.caught.length>1?"Os impostores pegos foram":"O impostor pego foi";
+  $("chName").textContent=R.caught.map(j=>R.names[j]).join(" e ");
+  cta([{t:"Já falou, mostrar a palavra",f:goResult}]);
+}
+function openReveal(i){
+  $("mName").textContent=R.names[i];
+  const r=$("mReveal"); r.className="reveal"; r.innerHTML=`<div class="tap"><span class="ic">👀</span>Só ${escapeHtml(R.names[i])} pode olhar.<br>Toque para revelar</div>`;
+  $("mBtn").textContent="Fechar sem ver";
+  let shown=false;
+  r.onclick=()=>{
+    if(shown) return; shown=true;
+    const isImp=R.imps.has(i);
+    if(isImp){
+      let tip="";
+      if(S.hint==="tema") tip=`Dica: ${R.t}`;
+      if(S.hint==="facil") tip=`Dica: ${R.h}`;
+      r.className="reveal imp";
+      r.innerHTML=`<div class="lab">Você é o</div><div class="word">IMPOSTOR</div>${tip?`<div class="tip">${escapeHtml(tip)}</div>`:`<div class="hint">Sem dica. Boa sorte!</div>`}${S.imp>1?`<div class="hint">Há ${S.imp} impostores nesta rodada.</div>`:""}`;
+    }else{
+      r.className="reveal crew";
+      r.innerHTML=`<div class="lab">Sua palavra</div><div class="word">${escapeHtml(R.w)}</div>`;
+    }
+    $("mBtn").textContent="Esconder e passar";
+  };
+  $("mBtn").onclick=()=>{
+    if(shown) R.seen.add(i);
+    $("modal").classList.remove("show"); r.innerHTML=""; goRound();
+  };
+  $("modal").classList.add("show");
+}
+function goResult(){
+  show("scrResult");
+  $("resWord").textContent=R.w; $("resTheme").textContent=R.t;
+  const imps=[...R.imps].map(i=>R.names[i]);
+  $("resImpLbl").textContent = imps.length>1?"Os impostores eram":"O impostor era";
+  $("resImp").textContent=imps.join(" e ");
+  const voted=!!R.tot;
+  $("resHow").textContent=!voted?"":!R.caught.length?(imps.length>1?"Escaparam da votação!":"Escapou da votação!"):R.caught.length===imps.length?(imps.length>1?"Foram pegos na votação.":"Foi pego na votação."):`${R.caught.map(j=>R.names[j]).join(" e ")} foi pego. O resto escapou.`;
+  $("resVotesBox").classList.toggle("hidden",!voted);
+  if(voted) $("resVotes").innerHTML=R.names.map((n,j)=>({n,j,t:R.tot[j]})).sort((a,b)=>b.t-a.t).map(x=>`<div class="linha${R.imps.has(x.j)?" imp":""}"><span class="nm">${escapeHtml(x.n)}</span><span class="v">${x.t}</span></div>`).join("");
+  const next=()=>{
+    $("resScoreBox").classList.toggle("hidden",!Object.keys(P).length);
+    $("resScore").innerHTML=R.names.map(n=>({n,p:P[n]||0})).sort((a,b)=>b.p-a.p).map(x=>`<div class="linha"><span class="nm">${escapeHtml(x.n)}</span><span class="v">${x.p}</span></div>`).join("");
+    cta([{t:"Nova rodada",f:newRound},{t:"Mudar configurações (zera o placar)",ghost:true,f:goConfig}]);
+  };
+  if(voted&&R.caught.length){
+    $("resScoreBox").classList.add("hidden");
+    cta([{t:"Acertou a palavra (+1)",f:()=>{R.caught.forEach(j=>addPts(j,1));next()}},{t:"Errou a palavra",ghost:true,f:next}]);
+  } else next();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+goConfig();
+</script>
+<button class="homebtn" id="homeBtn">‹ Jogos</button>
+<script>(function(){let a=0,t;const b=document.getElementById("homeBtn");b.onclick=()=>{if(a){location.href="index.html";return}a=1;b.textContent="Sair do jogo?";clearTimeout(t);t=setTimeout(()=>{a=0;b.textContent="‹ Jogos"},2500)}})();</script>
+</body>
+</html>

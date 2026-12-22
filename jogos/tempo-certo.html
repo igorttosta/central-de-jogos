@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Tempo Certo</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<script src="turma.js"></script>
+<script src="app.js" defer></script>
+<style>
+  :root{--bg:#0c1012;--card:#161c1f;--line:#263036;--text:#eef4f6;--muted:#8fa0a8;--accent:#4dd8e6;--gold:#ffcf5a;--ok:#5ad19a;--bad:#ff6b5a;--radius:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px}
+  body{min-height:100vh;background:radial-gradient(600px 300px at 50% -80px, rgba(77,216,230,.16), transparent 70%), var(--bg)}
+  .wrap{max-width:480px;margin:0 auto;padding:52px 18px 200px}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:42px;letter-spacing:-1.5px;margin:4px 0 2px;text-align:center}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .sep{height:1px;background:var(--line);margin:14px 0}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{border:1px solid var(--line);background:#1b2326;border-radius:12px;padding:12px;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+  .opt b{display:block;font-weight:600}.opt small{color:var(--muted);font-size:13px}
+  .opt.on{border-color:var(--accent);background:rgba(77,216,230,.1)}
+  .stepper{display:flex;align-items:center;justify-content:space-between}
+  .stepper .lbl{font-weight:600}.stepper .lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  .stepper .ctrl{display:flex;align-items:center;gap:12px}
+  .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#1f282c;color:var(--text);font-size:22px;cursor:pointer}
+  .stepper button:disabled{opacity:.3}
+  .stepper .val{font-family:"Bricolage Grotesque";font-size:26px;font-weight:800;min-width:40px;text-align:center}
+  .rules{color:#cfdbe0;font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+  .names{display:grid;gap:10px}
+  .duo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;gap:8px}
+  .duo .t{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  .duo .ins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#1f282c;color:var(--text);font:inherit}
+  input:focus{outline:none;border-color:var(--accent)}
+  .cta{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+  .cta .in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+  .btn{width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--accent);color:#03262a}
+  .btn.ghost{background:#1f282c;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .err{color:var(--bad);font-size:14px;text-align:center;min-height:18px}
+  .hint{color:var(--muted);font-size:13px;margin:8px 2px;text-align:center}
+  .target{text-align:center;padding:24px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .target .lab{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1.5px}
+  .target .t{font-family:"Bricolage Grotesque";font-weight:800;font-size:72px;letter-spacing:-2px;line-height:1;margin:8px 0 2px;color:var(--accent)}
+  .target .t small{font-size:28px;color:var(--muted);margin-left:4px}
+  .turn{text-align:center;margin-top:14px;padding:16px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+  .turn .rd{color:var(--muted);font-size:13px}
+  .turn .who{font-family:"Bricolage Grotesque";font-weight:800;font-size:28px;margin-top:4px}
+  .turn .roles{color:#cfdbe0;font-size:14px;margin-top:8px;line-height:1.5}
+  .turn .roles b{color:var(--text)}
+  .stage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:manipulation}
+  .stage.show{display:flex}
+  .stage .num{font-family:"Bricolage Grotesque";font-weight:800;font-size:160px;line-height:1;color:var(--text)}
+  .stage .num.go{color:var(--accent)}
+  .stage .tip{color:var(--muted);margin-top:16px;font-size:15px;text-align:center;padding:0 24px}
+  .stopbtn{width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:0;background:var(--bad);color:#fff;font-family:"Bricolage Grotesque";font-weight:800;font-size:54px;box-shadow:0 0 0 14px rgba(255,107,90,.15),0 0 0 28px rgba(255,107,90,.07);cursor:pointer}
+  .stopbtn:active{transform:scale(.97)}
+  .pulse{margin-top:34px;color:var(--muted);font-size:15px;display:flex;align-items:center;gap:8px}
+  .pulse i{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:p 1s infinite}
+  @keyframes p{50%{opacity:.2}}
+  .res{text-align:center;padding:22px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .res .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .res .box{background:#1b2326;border-radius:14px;padding:12px}
+  .res .box .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .res .box .v{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px;margin-top:2px}
+  .res .diff{font-family:"Bricolage Grotesque";font-weight:800;font-size:56px;line-height:1;margin-top:6px}
+  .res .verdict{color:var(--muted);font-size:14px;margin-top:6px}
+  .list{display:grid;gap:6px}
+  .li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .li .pos{font-family:"Bricolage Grotesque";font-weight:800;color:var(--muted);width:24px}
+  .li .nm{font-weight:600;flex:1}
+  .li .v{font-family:"Bricolage Grotesque";font-weight:800;color:var(--accent)}
+  .li .s{font-size:12px;color:var(--muted);margin-left:8px}
+  .li.win{border-color:var(--gold);background:rgba(255,207,90,.07)}
+  .li.win .v{color:var(--gold)}
+  .win{text-align:center;padding:24px 16px;border-radius:22px;background:var(--card);border:1px solid var(--gold);margin-bottom:6px}
+  .win .ic{font-size:52px}.win .nm{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px;color:var(--gold);margin-top:6px}
+  .bracket{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+  .bcol{flex:none;width:158px;display:flex;flex-direction:column;justify-content:space-around;gap:12px;scroll-snap-align:start}
+  .bcol h3{font-family:"Bricolage Grotesque";font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 2px;text-align:center}
+  .match{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .match.next{border-color:var(--accent);box-shadow:0 0 0 3px rgba(77,216,230,.15)}
+  .match .tm{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:14px;font-weight:600}
+  .match .tm+.tm{border-top:1px solid var(--line)}
+  .match .tm .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .match .tm .sc{font-family:"Bricolage Grotesque";font-weight:800;color:var(--muted)}
+  .match .tm.w{color:var(--gold)}.match .tm.w .sc{color:var(--gold)}
+  .match .tm.l{color:var(--muted);text-decoration:line-through}
+  .match .tm.tbd{color:#4d5b62;font-weight:500;font-style:italic}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;padding:18px 12px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+  .vs .t{font-family:"Bricolage Grotesque";font-weight:800;font-size:19px;word-break:break-word}
+  .vs .x{font-family:"Bricolage Grotesque";font-weight:800;font-size:40px;color:var(--accent)}
+  .vs .x small{display:block;font-size:12px;color:var(--muted);font-family:Inter;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<button class="homebtn" id="homeBtn">‹ Jogos</button>
+<div class="wrap">
+
+  <section id="scrConfig">
+    <h1>Tempo <span>Certo</span></h1>
+    <p class="sub">Sai um tempo. Pare o cronômetro sem ver. Quem chegar mais perto vence.</p>
+    <h2>Modo</h2>
+    <div class="seg" id="modeSeg">
+      <button class="opt" data-v="duplas"><b>Duplas</b><small>Um conta de costas, o outro aperta</small></button>
+      <button class="opt" data-v="solo"><b>1x1</b><small>Cada um conta e aperta sozinho</small></button>
+    </div>
+    <h2>Formato</h2>
+    <div class="seg" id="fmtSeg">
+      <button class="opt" data-v="casual"><b>Casual</b><small>Todos jogam todas as rodadas</small></button>
+      <button class="opt" data-v="comp"><b>Competitivo</b><small>Chaveamento eliminatório</small></button>
+    </div>
+    <h2>Partida</h2>
+    <div class="card">
+      <div class="stepper"><div class="lbl" id="qLbl">Duplas<small id="qInfo"></small></div>
+        <div class="ctrl"><button id="qMinus">−</button><span class="val" id="qVal">2</span><button id="qPlus">+</button></div></div>
+      <div class="sep"></div>
+      <div class="stepper" id="rowRounds"><div class="lbl">Rodadas<small>um tempo novo por rodada</small></div>
+        <div class="ctrl"><button id="rMinus">−</button><span class="val" id="rVal">3</span><button id="rPlus">+</button></div></div>
+      <div class="stepper hidden" id="rowBest"><div class="lbl">Cada confronto<small id="bInfo"></small></div>
+        <div class="ctrl"><button id="bMinus">−</button><span class="val" id="bVal">3</span><button id="bPlus">+</button></div></div>
+    </div>
+    <h2>Faixa de tempo</h2>
+    <div class="seg" id="rangeSeg">
+      <button class="opt" data-v="0.3-10"><b>Curto</b><small>0,3 a 10 segundos</small></button>
+      <button class="opt" data-v="5-20"><b>Médio</b><small>5 a 20 segundos</small></button>
+      <button class="opt" data-v="10-30"><b>Longo</b><small>10 a 30 segundos</small></button>
+      <button class="opt" data-v="0.3-30"><b>Livre</b><small>0,3 a 30 segundos</small></button>
+    </div>
+    <p class="hint">O cronômetro começa no exato momento em que aparece o "JÁ!", junto com o botão PARAR.</p>
+    <h2>Regras</h2>
+    <div class="card"><ul class="rules" id="rules"></ul></div>
+  </section>
+
+  <section id="scrNames" class="hidden">
+    <h1>Quem <span>joga?</span></h1>
+    <div class="seg hidden" id="pairSeg" style="margin-bottom:10px">
+      <button class="opt" data-v="fixo"><b>Duplas definidas</b><small>Vocês escolhem</small></button>
+      <button class="opt" data-v="sorteio"><b>Sortear duplas</b><small>O jogo forma</small></button>
+    </div>
+    <p class="sub" id="namesSub"></p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <section id="scrDraw" class="hidden">
+    <h1>Duplas <span>sorteadas</span></h1>
+    <p class="sub">Quem está à esquerda começa segurando o celular.</p>
+    <div class="list" id="drawList"></div>
+  </section>
+
+  <section id="scrTurn" class="hidden">
+    <div class="target"><div class="lab">Tempo alvo</div><div class="t" id="tTarget"></div></div>
+    <div class="turn"><div class="rd" id="tRound"></div><div class="who" id="tWho"></div><div class="roles" id="tRoles"></div></div>
+    <p class="hint">O cronômetro fica escondido até apertar PARAR.</p>
+  </section>
+
+  <section id="scrResult" class="hidden">
+    <div class="res">
+      <div class="hint" id="rWho" style="margin:0"></div>
+      <div class="diff" id="rDiff"></div>
+      <div class="verdict" id="rVerdict"></div>
+      <div class="row" id="rNums"><div class="box"><div class="l">Alvo</div><div class="v" id="rTarget"></div></div><div class="box"><div class="l">Parou em</div><div class="v" id="rGot"></div></div></div>
+    </div>
+  </section>
+
+  <section id="scrRound" class="hidden">
+    <h1 id="rdTitle">Rodada <span>1</span></h1>
+    <p class="sub" id="rdSub"></p>
+    <div class="list" id="rdList"></div>
+    <h2>Placar geral</h2>
+    <div class="list" id="rdScore"></div>
+  </section>
+
+  <section id="scrBracket" class="hidden">
+    <h1 id="brTitle">Chave<span>amento</span></h1>
+    <p class="sub" id="brSub"></p>
+    <div class="vs hidden" id="brNext"></div>
+    <h2>Chave</h2>
+    <div class="bracket" id="bracket"></div>
+    <p class="hint">Arraste para o lado para ver as próximas fases.</p>
+  </section>
+
+  <section id="scrGame" class="hidden">
+    <h1 id="gmTitle"></h1>
+    <p class="sub" id="gmSub"></p>
+    <div class="list" id="gmList"></div>
+  </section>
+
+  <section id="scrFinal" class="hidden">
+    <div class="win"><div class="ic">🏆</div><div class="hint" id="fLbl" style="margin:0"></div><div class="nm" id="fName"></div></div>
+    <h2 id="fH2">Classificação</h2>
+    <div class="list" id="fList"></div>
+    <div class="bracket hidden" id="fBracket"></div>
+    <p class="hint" id="fHint">Mais rodadas vencidas ganha. Empate: menor erro somado.</p>
+  </section>
+</div>
+
+<div class="stage" id="stage"></div>
+<div class="cta"><div class="in" id="cta"></div></div>
+
+<script>
+const store={get(k,d){try{const v=localStorage.getItem("tc_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tc_"+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({pair:"fixo",mode:"duplas",fmt:"casual",bestOf:3,q:2,rounds:3,range:"0.3-30",duoNames:[],soloNames:[]},store.get("cfg",{}));
+if(S.range==="3-10")S.range="0.3-10";if(S.range==="3-30")S.range="0.3-30";
+const save=()=>store.set("cfg",S);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>s.toFixed(2).replace(".",",");
+let G=null;
+
+function show(id){["scrConfig","scrNames","scrDraw","scrTurn","scrResult","scrRound","scrBracket","scrGame","scrFinal"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function cta(btns){const c=$("cta");c.innerHTML="";btns.forEach(b=>{if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";c.appendChild(d);return}
+  const el=document.createElement("button");el.className="btn"+(b.ghost?" ghost":"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;c.appendChild(el)})}
+let armedId=null,armT=null;
+function armed(id,label,fn){if(armedId===id){clearTimeout(armT);armedId=null;fn();return}armedId=id;$(id).textContent="Toque de novo para confirmar";clearTimeout(armT);armT=setTimeout(()=>{armedId=null;if($(id))$(id).textContent=label},3000)}
+(function(){let a=0,t;const b=$("homeBtn");b.onclick=()=>{if(a){location.href="index.html";return}a=1;b.textContent="Sair do jogo?";clearTimeout(t);t=setTimeout(()=>{a=0;b.textContent="‹ Jogos"},2500)}})();
+
+/* som */
+let audio=null;
+function initAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}}
+function beep(f,d,v=.3){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type="square";g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* CONFIG */
+const lim=()=>{const mn=S.fmt==="comp"?2:1;return S.mode==="duplas"?{min:mn,max:16}:{min:mn,max:16}};
+function renderConfig(){
+  const L=lim();S.q=Math.max(L.min,Math.min(L.max,S.q));
+  document.querySelectorAll("#modeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.mode));
+  document.querySelectorAll("#fmtSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.fmt));
+  $("rowRounds").classList.toggle("hidden",S.fmt==="comp");$("rowBest").classList.toggle("hidden",S.fmt!=="comp");
+  $("bVal").textContent=S.bestOf;$("bMinus").disabled=S.bestOf<=1;$("bPlus").disabled=S.bestOf>=7;
+  $("bInfo").textContent=S.bestOf===1?"um tempo só, quem chegar mais perto passa":`melhor de ${S.bestOf}: quem vencer ${Math.ceil(S.bestOf/2)} passa`;
+  document.querySelectorAll("#rangeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.range));
+  $("qLbl").firstChild.textContent=S.mode==="duplas"?"Duplas":"Jogadores";
+  $("qInfo").textContent=S.mode==="duplas"?`${S.q*2} pessoas`:(S.q===1?"modo treino":"cada um por si");
+  if(S.fmt==="comp"){let z=1;while(z<S.q)z*=2;const byes=z-S.q;$("qInfo").textContent+=byes?` · ${byes} ${byes>1?"passam":"passa"} direto na 1ª fase`:"";}
+  $("qVal").textContent=S.q;$("qMinus").disabled=S.q<=L.min;$("qPlus").disabled=S.q>=L.max;
+  $("rVal").textContent=S.rounds;$("rMinus").disabled=S.rounds<=1;$("rPlus").disabled=S.rounds>=10;
+  $("rules").innerHTML=(S.mode==="duplas"?[
+    "Cada rodada sorteia um tempo alvo, o mesmo para todas as duplas.",
+    "Um da dupla segura o celular. O parceiro fica <b>de costas</b> e conta o tempo de cabeça.",
+    "Quem está com o celular toca em <b>Começar</b>. O jogo conta 1, 2, 3, JÁ com bipes, e o cronômetro dispara escondido.",
+    "Quando o parceiro de costas achar que deu o tempo, ele grita <b>PARA!</b> e quem segura o celular aperta.",
+    "A dupla que chegar mais perto vence a rodada. A cada rodada a dupla troca de função."
+  ].concat(S.fmt==="comp"?["<b>Competitivo:</b> as duplas são sorteadas num chaveamento. Em cada confronto, as duas jogam o mesmo tempo, e quem chegar mais perto vence. Quem perder está fora."]:[]):[
+    "Cada rodada sorteia um tempo alvo, o mesmo para todos.",
+    "Na sua vez, toque em <b>Começar</b>. O jogo conta 1, 2, 3, JÁ e o cronômetro dispara escondido.",
+    "Conte de cabeça e aperte <b>PARAR</b> quando achar que deu o tempo.",
+    "Quem chegar mais perto do alvo vence a rodada."
+  ].concat(S.fmt==="comp"?["<b>Competitivo:</b> os jogadores são sorteados num chaveamento 1x1. Em cada confronto, os dois jogam o mesmo tempo, e quem chegar mais perto vence. Quem perder está fora."]:[])).map(x=>`<li>${x}</li>`).join("");
+  save();
+}
+document.querySelectorAll("#modeSeg .opt").forEach(o=>o.onclick=()=>{S.mode=o.dataset.v;S.q=S.mode==="duplas"?2:3;renderConfig()});
+document.querySelectorAll("#fmtSeg .opt").forEach(o=>o.onclick=()=>{S.fmt=o.dataset.v;if(S.fmt==="comp"&&S.q<4)S.q=4;renderConfig()});
+$("bMinus").onclick=()=>{S.bestOf-=2;renderConfig()};$("bPlus").onclick=()=>{S.bestOf+=2;renderConfig()};
+document.querySelectorAll("#rangeSeg .opt").forEach(o=>o.onclick=()=>{S.range=o.dataset.v;renderConfig()});
+$("qMinus").onclick=()=>{S.q--;renderConfig()};$("qPlus").onclick=()=>{S.q++;renderConfig()};
+$("rMinus").onclick=()=>{S.rounds--;renderConfig()};$("rPlus").onclick=()=>{S.rounds++;renderConfig()};
+function goConfig(){show("scrConfig");renderConfig();cta([{t:"Continuar",f:goNames}])}
+
+/* NOMES */
+document.querySelectorAll("#pairSeg .opt").forEach(o=>o.onclick=()=>{S.pair=o.dataset.v;save();goNames()});
+function goNames(){
+  show("scrNames");const box=$("names");box.innerHTML="";
+  const duo=S.mode==="duplas";const draw=duo&&S.pair==="sorteio";
+  $("pairSeg").classList.toggle("hidden",!duo);
+  document.querySelectorAll("#pairSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.pair));
+  $("namesSub").textContent=draw?`Digite os ${S.q*2} nomes em qualquer ordem. O jogo forma as duplas.`:duo?"Quem está à esquerda começa segurando o celular.":"Digite o nome de cada jogador.";
+  if(draw){
+    for(let i=0;i<S.q*2;i++){const inp=document.createElement("input");inp.maxLength=16;inp.placeholder=`Pessoa ${i+1}`;
+      inp.onkeydown=e=>{if(e.key==="Enter"){const nx=box.children[i+1];nx?nx.focus():inp.blur()}};box.appendChild(inp)}
+  } else if(duo){
+    for(let d=0;d<S.q;d++){const el=document.createElement("div");el.className="duo";
+      el.innerHTML=`<div class="t">Dupla ${d+1}</div><div class="ins"><input maxlength="16" placeholder="Pessoa 1"><input maxlength="16" placeholder="Pessoa 2"></div>`;
+      box.appendChild(el)}
+  } else {
+    for(let i=0;i<S.q;i++){const inp=document.createElement("input");inp.maxLength=16;inp.placeholder=`Jogador ${i+1}`;
+      inp.onkeydown=e=>{if(e.key==="Enter"){const nx=box.children[i+1];nx?nx.focus():inp.blur()}};box.appendChild(inp)}
+  }
+  Turma.ligar(box);
+  cta([{err:""},{t:draw?"Sortear duplas":"Começar jogo",f:()=>{
+    const ins=[...box.querySelectorAll("input")];
+    const names=ins.map((x,i)=>x.value.trim()||(duo?`Pessoa ${i+1}`:`Jogador ${i+1}`));
+    const low=names.map(n=>n.toLowerCase());
+    if(new Set(low).size!==low.length){$("err").textContent="Tem nomes repetidos.";return}
+    if(duo)S.duoNames=names;else S.soloNames=names;save();
+    if(draw)return goDraw(names);
+    startWith(duo,names);
+  }},{t:"Voltar",ghost:true,f:goConfig}]);
+}
+function goDraw(names){
+  const o=names.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  show("scrDraw");
+  let html="";for(let d=0;d<o.length/2;d++)html+=`<div class="li"><span class="pos">${d+1}</span><span class="nm">${esc(o[d*2])} & ${esc(o[d*2+1])}</span></div>`;
+  $("drawList").innerHTML=html;
+  cta([{t:S.fmt==="comp"?"Montar chaveamento":"Começar jogo",f:()=>startWith(true,o)},{t:"Sortear de novo",ghost:true,f:()=>goDraw(names)},{t:"Voltar",ghost:true,f:goNames}]);
+}
+function startWith(duo,names){
+  {
+    const teams=duo?Array.from({length:S.q},(_,d)=>({a:names[d*2],b:names[d*2+1],wins:0,err:0})):names.map(n=>({a:n,wins:0,err:0}));
+    G={duo,teams,rounds:S.rounds,range:S.range.split("-").map(Number),round:0,idx:0,results:[],comp:S.fmt==="comp",bestOf:S.bestOf};
+    if(G.comp)startComp();else newRound();
+  }
+}
+const teamName=t=>G.duo?`${t.a} & ${t.b}`:t.a;
+
+/* RODADAS */
+function drawTarget(){
+  const [lo,hi]=G.range;
+  const c=Math.round((lo+Math.random()*(hi-lo))*100)/100;
+  return Math.min(hi,Math.max(lo,c));
+}
+function newRound(){G.round++;G.idx=0;G.target=drawTarget();G.results=[];goTurn()}
+// Quem começa muda a cada rodada.
+const teamAt=k=>(k+G.round-1)%G.teams.length;
+function goTurn(){turnScreen(G.teams[teamAt(G.idx)],`Rodada ${G.round} de ${G.rounds} · vez ${G.idx+1} de ${G.teams.length}`,(G.round-1)%2===1)}
+function turnScreen(t,roundTxt,swap){
+  show("scrTurn");
+  $("tTarget").innerHTML=`${fmt(G.target)}<small>s</small>`;
+  $("tRound").textContent=roundTxt;
+  $("tWho").textContent=teamName(t);
+  if(G.duo){const holder=swap?t.b:t.a,back=swap?t.a:t.b;
+    $("tRoles").innerHTML=`📱 <b>${esc(holder)}</b> segura o celular e aperta<br>🙈 <b>${esc(back)}</b> fica de costas e grita "PARA!"`;
+  } else $("tRoles").innerHTML=`Conte de cabeça e aperte <b>PARAR</b> sozinho.`;
+  cta([{t:"Começar · 1, 2, 3, JÁ",f:startCountdown}]);
+}
+
+/* CONTAGEM E CRONÔMETRO */
+let run=null;
+function startCountdown(){
+  initAudio();
+  const st=$("stage");st.classList.add("show");
+  const steps=["1","2","3","JÁ!"];let i=0;
+  run={phase:"count",timers:[]};
+  const tick=()=>{
+    const go=i===3;
+    st.innerHTML=`<div class="num${go?" go":""}">${steps[i]}</div><div class="tip">${G.duo?"Prepare-se para gritar PARA!":"Prepare-se"}</div>`;
+    beep(go?1046:523,go?.35:.15,.35);vib(go?120:40);
+    if(go){run.t0=performance.now();startTimer();return}
+    i++;run.timers.push(setTimeout(tick,1000));
+  };
+  tick();
+}
+function startTimer(){
+  if(!run)return;run.phase="run";
+  const st=$("stage");
+  st.innerHTML=`<div class="num go" id="jaTxt" style="font-size:72px;margin-bottom:26px">JÁ!</div><button class="stopbtn" id="stopBtn">PARAR</button><div class="pulse"><i></i>cronometrando, tempo escondido</div>`;
+  run.timers.push(setTimeout(()=>{const j=$("jaTxt");if(j)j.style.visibility="hidden"},700));
+  const stop=e=>{e&&e.preventDefault();stopTimer()};
+  $("stopBtn").addEventListener("pointerdown",stop);
+  run.timers.push(setTimeout(()=>stopTimer(true),(G.range[1]+30)*1000));
+}
+function stopTimer(auto){
+  if(!run||run.phase!=="run")return;
+  const got=(performance.now()-run.t0)/1000;
+  run.timers.forEach(clearTimeout);run=null;
+  beep(330,.25,.3);vib(200);
+  $("stage").classList.remove("show");$("stage").innerHTML="";
+  if(G.comp)return compStop(got,auto);
+  const ti=teamAt(G.idx),t=G.teams[ti];const diff=got-G.target;
+  G.results.push({ti,got,diff});t.err+=Math.abs(diff);
+  showResult(t,got,diff,auto);
+}
+function showResult(t,got,diff,auto,nextBtn){
+  show("scrResult");
+  const ad=Math.abs(diff);
+  $("rWho").textContent=teamName(t);
+  $("rDiff").textContent=(diff>=0?"+":"−")+fmt(ad)+"s";
+  $("rDiff").style.color=ad<.2?"var(--ok)":ad<1?"var(--gold)":"var(--bad)";
+  $("rVerdict").textContent=auto?"Ninguém apertou PARAR a tempo.":ad<.05?"Na mosca! 🎯":ad<.2?"Quase perfeito!":ad<.6?"Bem perto.":ad<1.5?(diff>0?"Passou um pouco.":"Parou cedo."):(diff>0?"Passou bastante.":"Parou muito cedo.");
+  $("rTarget").textContent=fmt(G.target)+"s";$("rGot").textContent=fmt(got)+"s";
+  const last=nextBtn?G.M.turn===1:G.idx===G.teams.length-1;
+  // Só mostra os números quando ninguém mais vai jogar este alvo.
+  $("rNums").classList.toggle("hidden",!last);
+  if(!last){$("rDiff").textContent="🤫";$("rVerdict").textContent=auto?"Ninguém apertou PARAR a tempo.":"Tempo guardado! O resultado sai quando todos jogarem."}
+  if(nextBtn)return cta([nextBtn]);
+  cta([{t:last?"Ver resultado da rodada":`Próxima: ${teamName(G.teams[teamAt(G.idx+1)])}`,f:()=>{if(last)goRoundEnd();else{G.idx++;goTurn()}}}]);
+}
+function goRoundEnd(){
+  show("scrRound");
+  const sorted=G.results.slice().sort((a,b)=>Math.abs(a.diff)-Math.abs(b.diff));
+  const best=Math.abs(sorted[0].diff);
+  const winners=sorted.filter(r=>Math.abs(Math.abs(r.diff)-best)<0.005);
+  if(G.teams.length>1)winners.forEach(r=>G.teams[r.ti].wins++);
+  $("rdTitle").innerHTML=`Rodada <span>${G.round}</span>`;
+  $("rdSub").textContent=G.teams.length>1?`Alvo: ${fmt(G.target)}s · ${winners.map(r=>teamName(G.teams[r.ti])).join(" e ")} ${winners.length>1?"venceram":"venceu"}`:`Alvo: ${fmt(G.target)}s`;
+  $("rdList").innerHTML=sorted.map((r,k)=>`<div class="li${winners.includes(r)&&G.teams.length>1?" win":""}"><span class="pos">${k+1}º</span><span class="nm">${esc(teamName(G.teams[r.ti]))}</span><span class="v">${(r.diff>=0?"+":"−")+fmt(Math.abs(r.diff))}s</span><span class="s">${fmt(r.got)}s</span></div>`).join("");
+  $("rdScore").innerHTML=ranking().map((t,k)=>`<div class="li"><span class="pos">${k+1}º</span><span class="nm">${esc(teamName(t))}</span><span class="v">${t.wins} ${t.wins===1?"vitória":"vitórias"}</span><span class="s">erro ${fmt(t.err)}s</span></div>`).join("");
+  const last=G.round>=G.rounds;
+  cta([{t:last?"Ver campeão":"Próxima rodada (tempo novo)",f:last?goFinal:newRound},{t:"Encerrar jogo",ghost:true,id:"bEnd",f:()=>armed("bEnd","Encerrar jogo",goFinal)}]);
+}
+function ranking(){return G.teams.slice().sort((a,b)=>(b.wins-a.wins)||(a.err-b.err))}
+function goFinal(){
+  show("scrFinal");$("fList").classList.remove("hidden");$("fHint").classList.remove("hidden");$("fBracket").classList.add("hidden");$("fH2").textContent="Classificação";const r=ranking();const top=r[0];
+  const tied=r.filter(t=>t.wins===top.wins&&Math.abs(t.err-top.err)<0.005);
+  $("fLbl").textContent=G.teams.length===1?"Seu erro somado":tied.length>1?"Empate entre":G.duo?"Dupla campeã":"Campeão";
+  $("fName").textContent=G.teams.length===1?`${fmt(top.err)}s`:tied.map(teamName).join(" e ");
+  $("fList").innerHTML=r.map((t,k)=>`<div class="li${tied.includes(t)?" win":""}"><span class="pos">${k+1}º</span><span class="nm">${esc(teamName(t))}</span><span class="v">${t.wins} ${t.wins===1?"vitória":"vitórias"}</span><span class="s">erro ${fmt(t.err)}s</span></div>`).join("");
+  cta([{t:"Jogar de novo (mesmos nomes)",f:()=>{G.teams.forEach(t=>{t.wins=0;t.err=0});G.round=0;newRound()}},{t:"Novo jogo",ghost:true,f:goConfig}]);
+}
+/* ---------- COMPETITIVO ---------- */
+const sgn=d=>(d>=0?"+":"−")+fmt(Math.abs(d))+"s";
+function phaseName(r){const left=G.br.length-r;const m=G.br[r].length;return m===1?"Final":m===2?"Semifinal":m===4?"Quartas de final":m===8?"Oitavas de final":`Fase ${r+1}`}
+function startComp(){
+  const idx=G.teams.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  let size=1;while(size<idx.length)size*=2;
+  // posições padrão de chave (1x8, 4x5, 2x7, 3x6...): as folgas ficam espalhadas
+  let seeds=[1];while(seeds.length<size){const n=seeds.length*2;seeds=seeds.flatMap(x=>[x,n+1-x])}
+  const team=sd=>sd<=idx.length?idx[sd-1]:null;
+  G.br=[[]];for(let i=0;i<size;i+=2)G.br[0].push({a:team(seeds[i]),b:team(seeds[i+1]),w:null,s:[0,0]});
+  for(let n=size/4;n>=1;n/=2)G.br.push(Array.from({length:n},()=>({a:undefined,b:undefined,w:null,s:[0,0]})));
+  G.br[0].forEach(m=>{if(m.b===null){m.w=m.a;m.bye=true}if(m.a===null){m.w=m.b;m.bye=true}});
+  propagate();G.started=false;goBracket();
+}
+function propagate(){
+  for(let r=1;r<G.br.length;r++)G.br[r].forEach((m,k)=>{const x=G.br[r-1][2*k],y=G.br[r-1][2*k+1];m.a=x.w??undefined;m.b=y.w??undefined});
+}
+function nextMatch(){for(let r=0;r<G.br.length;r++)for(let k=0;k<G.br[r].length;k++){const m=G.br[r][k];if(m.w===null&&m.a!==undefined&&m.b!==undefined)return{r,k,m}}return null}
+function bracketHtml(cur){
+  return G.br.map((col,r)=>`<div class="bcol"><h3>${phaseName(r)}</h3>${col.map((m,k)=>{
+    const row=(ti,si)=>{if(ti===undefined)return`<div class="tm tbd"><span class="n">a definir</span></div>`;if(ti===null)return`<div class="tm tbd"><span class="n">folga</span></div>`;
+      const st=m.w===null?"":m.w===ti?" w":" l";return`<div class="tm${st}"><span class="n">${esc(teamName(G.teams[ti]))}</span>${m.bye?"":`<span class="sc">${m.s[si]}</span>`}</div>`};
+    return`<div class="match${cur&&cur.r===r&&cur.k===k?" next":""}">${row(m.a,0)}${row(m.b,1)}</div>`}).join("")}</div>`).join("");
+}
+function goBracket(){
+  show("scrBracket");const nx=nextMatch();
+  $("bracket").innerHTML=bracketHtml(nx);
+  if(!nx)return goChampion();
+  $("brTitle").innerHTML=G.started?`${phaseName(nx.r).replace(" de final","")}`:`Chave<span>amento</span>`;
+  $("brSub").textContent=G.started?`${G.bestOf===1?"Um tempo só":`Melhor de ${G.bestOf}`} · próximo confronto`:`${G.teams.length} ${G.duo?"duplas":"jogadores"} sorteados. Quem perder está fora.`;
+  $("brNext").classList.remove("hidden");
+  $("brNext").innerHTML=`<div class="t">${esc(teamName(G.teams[nx.m.a]))}</div><div class="x">VS<small>${phaseName(nx.r)}</small></div><div class="t">${esc(teamName(G.teams[nx.m.b]))}</div>`;
+  const btns=[{t:"Jogar confronto",f:()=>playMatch(nx)}];
+  if(!G.started)btns.push({t:"Sortear chave de novo",ghost:true,f:startComp});
+  btns.push({t:"Encerrar torneio",ghost:true,id:"bQuit",f:()=>armed("bQuit","Encerrar torneio",goConfig)});
+  cta(btns);
+}
+function playMatch(nx){G.started=true;G.M={...nx,game:0,res:[]};newGame()}
+function newGame(){G.M.game++;G.M.turn=0;G.M.res=[];G.target=drawTarget();compTurn()}
+// No competitivo, quem começa alterna a cada game.
+const compTeam=turn=>{const M=G.M;return (turn+M.game-1)%2?M.m.b:M.m.a};
+function compTurn(){
+  const M=G.M,m=M.m,ti=compTeam(M.turn);
+  const txt=`${phaseName(M.r)} · ${G.bestOf>1?`game ${M.game} · placar ${m.s[0]}–${m.s[1]}`:"jogo único"} · vez ${M.turn+1} de 2`;
+  turnScreen(G.teams[ti],txt,M.game%2===0);
+}
+function compStop(got,auto){
+  const M=G.M,ti=compTeam(M.turn);const diff=got-G.target;
+  M.res.push({ti,got,diff});G.teams[ti].err+=Math.abs(diff);
+  showResult(G.teams[ti],got,diff,auto,M.turn===0?{t:`Vez de ${teamName(G.teams[compTeam(1)])}`,f:()=>{M.turn=1;compTurn()}}:{t:"Ver quem venceu",f:gameEnd});
+}
+function gameEnd(){
+  const M=G.M,m=M.m,x=M.res.find(r=>r.ti===m.a),y=M.res.find(r=>r.ti===m.b);const dx=Math.abs(x.diff),dy=Math.abs(y.diff);
+  show("scrGame");
+  const rows=`<div class="li${dx<dy?" win":""}"><span class="nm">${esc(teamName(G.teams[x.ti]))}</span><span class="v">${sgn(x.diff)}</span><span class="s">${fmt(x.got)}s</span></div>
+    <div class="li${dy<dx?" win":""}"><span class="nm">${esc(teamName(G.teams[y.ti]))}</span><span class="v">${sgn(y.diff)}</span><span class="s">${fmt(y.got)}s</span></div>`;
+  $("gmList").innerHTML=rows;
+  if(Math.abs(dx-dy)<0.005){
+    $("gmTitle").innerHTML=`Em<span>pate!</span>`;$("gmSub").textContent=`Alvo: ${fmt(G.target)}s · vale de novo com outro tempo`;
+    M.game--;return cta([{t:"Desempatar com tempo novo",f:newGame}]);
+  }
+  const wi=dx<dy?0:1;m.s[wi]++;const need=Math.ceil(G.bestOf/2);
+  const wName=teamName(G.teams[wi?m.b:m.a]);
+  if(m.s[wi]>=need){
+    m.w=wi?m.b:m.a;propagate();
+    const fin=M.r===G.br.length-1;
+    $("gmTitle").innerHTML=fin?`Temos um <span>campeão!</span>`:`Confronto <span>decidido</span>`;
+    $("gmSub").textContent=`Alvo: ${fmt(G.target)}s · ${wName} ${fin?"venceu a final":"avança"}${G.bestOf>1?` (${m.s[0]}–${m.s[1]})`:""}`;
+    cta([{t:fin?"Ver campeão":"Voltar ao chaveamento",f:goBracket}]);
+  } else {
+    $("gmTitle").innerHTML=`Game <span>${M.game}</span>`;
+    $("gmSub").textContent=`Alvo: ${fmt(G.target)}s · ${wName} venceu · placar ${m.s[0]}–${m.s[1]}`;
+    cta([{t:`Próximo game (tempo novo)`,f:newGame}]);
+  }
+}
+function goChampion(){
+  show("scrFinal");const fin=G.br[G.br.length-1][0];const champ=G.teams[fin.w];
+  $("fLbl").textContent=G.duo?"Dupla campeã do torneio":"Campeão do torneio";$("fName").textContent=teamName(champ);
+  $("fH2").textContent="Chave final";$("fList").classList.add("hidden");$("fHint").classList.add("hidden");
+  $("fBracket").classList.remove("hidden");$("fBracket").innerHTML=bracketHtml(null);
+  cta([{t:"Novo torneio (mesmos nomes)",f:()=>{G.teams.forEach(t=>t.err=0);startComp()}},{t:"Novo jogo",ghost:true,f:resetFinalView}]);
+}
+function resetFinalView(){$("fList").classList.remove("hidden");$("fHint").classList.remove("hidden");$("fBracket").classList.add("hidden");$("fH2").textContent="Classificação";goConfig()}
+
+goConfig();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Central de Jogos</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<script src="versao.js" defer></script>
+<script src="turma.js"></script>
+<script src="app.js" defer></script>
+<style>
+  :root{--bg:#0e0d12;--card:#18171e;--line:#2a2833;--text:#f3f1f7;--muted:#99949f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+  body{min-height:100vh;background:
+    radial-gradient(420px 260px at 10% -40px, rgba(255,77,77,.16), transparent 70%),
+    radial-gradient(420px 260px at 50% -60px, rgba(255,217,121,.12), transparent 70%),
+    radial-gradient(420px 260px at 95% -40px, rgba(184,240,90,.14), transparent 70%), var(--bg)}
+  .wrap{max-width:480px;margin:0 auto;padding:34px 18px 40px}
+  .logo{text-align:center;font-size:40px}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:40px;letter-spacing:-1.5px;margin:6px 0 4px;text-align:center}
+  .sub{color:var(--muted);text-align:center;margin:0 0 26px;font-size:14px}
+  .games{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .g{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:22px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;transition:transform .12s}
+  .g:active{transform:scale(.95)}
+  .g .bar{position:absolute;left:0;right:0;top:0;padding:4px 6px;background:var(--c);color:#111;font:800 12px "Bricolage Grotesque",sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+  .g .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:32px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+  .g .pp{font-size:13px;font-weight:600;color:var(--c);display:flex;align-items:center;gap:4px}
+  .turma{width:100%;margin-top:16px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 15px Inter,sans-serif}
+  .painel{margin-top:8px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+  .painel p{margin:0 0 10px;color:var(--muted);font-size:13px}
+  .painel .n{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+  .painel .n button{width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:18px}
+  .painel form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+  .painel input{min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+  .painel form button{border:0;border-radius:12px;padding:0 16px;background:var(--text);color:#111;font:700 15px Inter,sans-serif}
+  .foot{color:var(--muted);text-align:center;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🎮</div>
+  <h1>Central de Jogos</h1>
+  <p class="sub">Escolha um jogo. Um celular, várias pessoas.</p>
+  <div class="games" id="games"></div>
+  <button class="turma" id="turmaBtn"></button>
+  <div class="painel" id="turmaBox" hidden>
+    <p>Estes nomes já aparecem preenchidos em todos os jogos.</p>
+    <div id="turmaLista"></div>
+    <form id="turmaForm"><input id="turmaNovo" maxlength="16" placeholder="Novo nome" autocomplete="off"><button>Incluir</button></form>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+// Para adicionar um jogo: novo item nesta lista + o arquivo correspondente.
+const GAMES = [
+  {file:"impostor.html", curto:"Impostor",     nome:"Impostor",     emo:"🕵️", cor:"#ff4d4d", pessoas:"3–12", desc:"Todo mundo recebe a mesma palavra. Menos o impostor."},
+  {file:"cidade-dorme.html", curto:"Cidade Dorme", nome:"Cidade Dorme", emo:"🌙", cor:"#ffd979", pessoas:"7–20", desc:"Locutor, assassinos, anjo e detetive. A cidade precisa sobreviver."},
+  {file:"jogo-da-dica.html", curto:"Dicas", nome:"Jogo da Dica", emo:"💬", cor:"#b8f05a", pessoas:"4–20", desc:"Uma palavra de dica, sete palavras pra acertar, contra o relógio."},
+  {file:"top-10.html", curto:"Top 10",       nome:"Top 10",       emo:"🏅", cor:"#a98bff", pessoas:"4–20", desc:"Acerte os itens do ranking. Duvidou errado, tá fora."},
+  {file:"duelo-de-tipos.html", curto:"Pokémon", nome:"Duelo de Tipos", emo:"⚡", cor:"#ffcb05", pessoas:"2–6", desc:"Saem dois tipos. Diga um Pokémon com essa tipagem antes dos outros."},
+  {file:"tempo-certo.html", curto:"Tempo Certo", nome:"Tempo Certo", emo:"⏱️", cor:"#4dd8e6", pessoas:"1–20", desc:"Pare o cronômetro escondido o mais perto do tempo sorteado."}
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("games").innerHTML = GAMES.map(g=>`
+  <a class="g" href="${g.file}" style="--c:${g.cor}" aria-label="${esc(g.nome)}, ${esc(g.pessoas)} pessoas" title="${esc(g.nome)}">
+    <div class="bar">${esc(g.curto||g.nome)}</div>
+    <div class="ic">${g.emo}</div>
+    <div class="pp">👥 ${esc(g.pessoas)}</div>
+  </a>`).join("");
+const $t=id=>document.getElementById(id);
+function renderTurma(){
+  const nomes=Turma.lista();
+  $t("turmaBtn").textContent=nomes.length?`👥 Nomes da turma (${nomes.length})`:"👥 Cadastrar nomes da turma";
+  $t("turmaLista").innerHTML=nomes.map((n,i)=>`<div class="n"><span>${esc(n)}</span><button data-i="${i}" aria-label="Tirar ${esc(n)}">✕</button></div>`).join("");
+  $t("turmaLista").querySelectorAll("button").forEach(b=>b.onclick=()=>{Turma.salvar(nomes.filter((_,i)=>i!==+b.dataset.i));renderTurma()});
+}
+$t("turmaBtn").onclick=()=>{$t("turmaBox").hidden=!$t("turmaBox").hidden};
+$t("turmaForm").onsubmit=e=>{e.preventDefault();Turma.salvar([...Turma.lista(),$t("turmaNovo").value]);$t("turmaNovo").value="";renderTurma()};
+renderTurma();
+document.getElementById("foot").textContent = `${GAMES.length} jogos disponíveis`;
+</script>
+</body>
+</html>
