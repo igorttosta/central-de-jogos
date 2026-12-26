@@ -12,10 +12,11 @@ Jogos de festa para jogar com um celular só, passando de mão em mão. App Andr
 |---|---|---|
 | 🕵️ **Impostor** | 3 a 12 | Todos recebem a mesma palavra, menos o impostor |
 | 🌙 **Cidade Dorme** | 7 a 20 | Locutor, assassinos, anjo e detetive, com papéis sorteados |
-| 💬 **Jogo da Dica** | 4 a 20 | Em duplas: uma palavra de dica por vez, contra o relógio |
-| 🏅 **Top 10** | 4 a 20 | Acerte os itens do ranking e duvide dos outros |
+| 💬 **Jogo da Dica** | 2 a 20 | Em duplas: uma palavra de dica por vez, contra o relógio. No 1x1, o app dá as dicas |
+| 🏅 **Top 10** | 4 a 20 | Acerte os itens do ranking e duvide dos outros (25 temas, ou crie o seu) |
 | ⚡ **Duelo de Tipos** | 2 a 6 | Diga um Pokémon com os tipos sorteados |
 | ⏱️ **Tempo Certo** | 1 a 20 | Pare o cronômetro escondido o mais perto do alvo |
+| 🛑 **Stop** | 2 a 20 | Sai um tema e uma letra: fale uma palavra antes do tempo acabar |
 
 ## Instalação
 

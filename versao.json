@@ -1,5 +1,10 @@
 {
-  "versao": "1.0.0",
-  "apkMinimo": "1.0.0",
-  "novidades": ["Primeira versão do aplicativo"]
+  "versao": "1.1.0",
+  "apkMinimo": "1.1.0",
+  "novidades": [
+    "Novo jogo: Stop, com 50 temas, letras sorteadas e botão de microfone para falar a palavra",
+    "Jogo da Dica: modo 1x1, em que o app dá as dicas e os dois disputam quem acerta primeiro",
+    "Jogo da Dica: banco com cerca de 6.700 palavras e controle para não repetir",
+    "Top 10: 12 temas novos (YouTube, marcas, videogames, geografia e mais)"
+  ]
 }
