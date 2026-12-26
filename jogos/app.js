@@ -13,7 +13,7 @@
   CapacitorUpdater.notifyAppReady().catch(ignora);
 
   // Tela sempre acesa só nos jogos com cronômetro.
-  if (/(tempo-certo|jogo-da-dica)\.html$/.test(location.pathname)) KeepAwake.keepAwake().catch(ignora);
+  if (/(tempo-certo|jogo-da-dica|stop)\.html$/.test(location.pathname)) KeepAwake.keepAwake().catch(ignora);
   else KeepAwake.allowSleep().catch(ignora);
 
   const estilo = document.createElement("style");
