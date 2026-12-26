@@ -75,6 +75,11 @@
   .said{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .said span{background:#2a202b;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
   .said span b{color:var(--accent);font-weight:700}
+  .wordrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .mic{width:56px;border-radius:12px;border:1px solid var(--line);background:#2a202b;font-size:24px;cursor:pointer}
+  .mic.on{background:var(--accent);border-color:var(--accent);animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,122,198,.2)}}
+  .micst{color:var(--muted);font-size:13px;min-height:0;margin-top:6px}
   .warn{color:var(--gold);font-size:13px;min-height:18px;margin-top:6px}
   .win{text-align:center;padding:24px 16px;border-radius:22px;background:var(--card);border:1px solid var(--gold)}
   .win .ic{font-size:52px}.win .nm{font-family:"Bricolage Grotesque";font-weight:800;font-size:32px;color:var(--gold);margin-top:6px}
@@ -107,7 +112,7 @@
       <li>A cada rodada sai um tema e a ordem dos jogadores é sorteada.</li>
       <li>Na sua vez, sai uma letra. Fale uma palavra do tema que comece com ela.</li>
       <li>As letras não se repetem até o alfabeto acabar. Aí ele recomeça.</li>
-      <li>Não vale repetir palavra que já foi dita na rodada.</li>
+      <li>Não vale repetir palavra que já foi dita na rodada. Dá pra anotar a palavra digitando ou pelo 🎤, e o jogo avisa se repetir.</li>
       <li>Não soube, repetiu ou o tempo acabou: está fora da rodada. O último que sobrar vence.</li>
     </ul></div>
   </section>
@@ -133,7 +138,8 @@
     </div>
     <div id="timerBox"><div class="timer" id="tBarW"><i id="tBar"></i></div><div class="tleft" id="tLeft"></div></div>
     <h2>Anotar a palavra <span style="text-transform:none;font-weight:500">(opcional)</span></h2>
-    <input id="word" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Para o jogo avisar se repetir">
+    <div class="wordrow"><input id="word" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite ou toque no microfone"><button class="mic hidden" id="mic" aria-label="Falar a palavra">🎤</button></div>
+    <div class="micst" id="micSt"></div>
     <div class="warn" id="warn"></div>
     <h2 id="saidH">Já foram ditas</h2>
     <div class="said" id="said"></div>
@@ -273,6 +279,7 @@ $("word").oninput=()=>{
 };
 $("word").onkeydown=e=>{if(e.key==="Enter")accept(R.order[R.pos])};
 function accept(who){
+  if(Voz.ativo)Voz.parar();
   const raw=$("word").value.trim();const w=norm(raw);
   if(w&&R.said.some(s=>norm(s.w)===w)){$("warn").textContent="⚠ Repetida! Toque em ✗ se o grupo concordar.";return}
   clearInterval(iv);
@@ -281,6 +288,7 @@ function accept(who){
   R.pos=nextAlive(R.pos);turn();
 }
 function eliminate(who,why){
+  if(Voz.ativo)Voz.parar();
   clearInterval(iv);R.out.add(who);beep(220,.35,.25);vib(250);
   const raw=$("word").value.trim();
   if(alive().length<=1)return endRound(alive()[0]);
@@ -303,6 +311,52 @@ function endRound(w){
   $("eSaid").innerHTML=R.said.map(s=>`<span><b>${esc(s.l)}</b> ${esc(s.w)}</span>`).join("");
   cta([{t:"Nova rodada (tema novo)",f:newRound},{t:"Novo jogo",cls:"ghost",f:goConfig}]);
 }
+/* MICROFONE: no app usa o reconhecimento de voz do Android; no navegador, o do Chrome. Sem nenhum dos dois, o botão some. */
+const Voz=(()=>{
+  const nat=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins.SpeechRecognition;
+  const Web=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let web=null,ativo=false;
+  async function disponivel(){
+    if(nat){try{return (await nat.available()).available}catch(e){return false}}
+    return !!Web;
+  }
+  async function ouvir(){ // devolve as opções reconhecidas
+    if(nat){
+      let p=await nat.checkPermissions();
+      if(p.speechRecognition!=="granted")p=await nat.requestPermissions();
+      if(p.speechRecognition!=="granted")throw new Error("permissao");
+      ativo=true;
+      try{const r=await nat.start({language:"pt-BR",maxResults:5,partialResults:false,popup:false});return r.matches||[]}
+      finally{ativo=false}
+    }
+    return new Promise((ok,erro)=>{
+      web=new Web();web.lang="pt-BR";web.interimResults=false;web.maxAlternatives=5;
+      let res=[];
+      web.onresult=e=>{res=[...e.results[0]].map(a=>a.transcript)};
+      web.onerror=e=>erro(new Error(e.error==="not-allowed"?"permissao":e.error));
+      web.onend=()=>{ativo=false;ok(res)};
+      ativo=true;web.start();
+    });
+  }
+  function parar(){try{if(nat)nat.stop();else if(web)web.stop()}catch(e){}ativo=false}
+  return {disponivel,ouvir,parar,get ativo(){return ativo}};
+})();
+Voz.disponivel().then(ok=>{if(ok)$("mic").classList.remove("hidden")});
+$("mic").onclick=async()=>{
+  const b=$("mic"),st=$("micSt");
+  if(Voz.ativo){Voz.parar();return}
+  b.classList.add("on");st.textContent="Ouvindo… fale a palavra.";
+  try{
+    const ops=await Voz.ouvir();
+    if(!ops.length){st.textContent="Não entendi. Toque de novo ou digite.";return}
+    const L=R&&R.letter?R.letter.toLowerCase():"";
+    const melhor=ops.find(o=>norm(o)[0]===L)||ops[0];
+    $("word").value=melhor.trim().replace(/^./,c=>c.toUpperCase());
+    $("word").oninput();st.textContent="";
+  }catch(e){
+    st.textContent=e.message==="permissao"?"Sem permissão para o microfone. Libere nas configurações do celular.":"O microfone não funcionou. Digite a palavra.";
+  }finally{b.classList.remove("on")}
+};
 goConfig();
 </script>
 </body>
