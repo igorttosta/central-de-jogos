@@ -84,6 +84,34 @@
   .big{font-family:"Bricolage Grotesque";font-weight:800;font-size:56px;text-align:center;color:var(--accent);line-height:1}
   .center{text-align:center}
   .hint{color:var(--muted);font-size:13px;text-align:center;margin:8px 0}
+  .vsbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+  .vsbar .side{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-width:0}
+  .vsbar .side span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vsbar .side b{font-family:"Bricolage Grotesque";font-size:26px}
+  .vsbar .a b{color:#ffb35a}.vsbar .b{justify-content:flex-end}.vsbar .b b{color:#5ab8ff}
+  .vsbar .mid{font-size:12px;color:var(--muted);text-align:center}
+  .cluebox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px}
+  .cluebox .lvl{text-align:center;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:12px}
+  .clue{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#22261f;margin-bottom:8px;font-family:"Bricolage Grotesque";font-weight:800;font-size:28px}
+  .clue span{font-size:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--muted);flex:none;font-family:Inter}
+  .clue.new{background:rgba(184,240,90,.12);color:var(--accent)}
+  .clue.ghost{color:#3d4337;font-size:22px}
+  .cluebox .left{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+  .buzz{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bz{border:0;border-radius:18px;padding:22px 8px;font:inherit;cursor:pointer;color:#111;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .bz b{font-family:"Bricolage Grotesque";font-size:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bz small{font-weight:800;font-size:13px;letter-spacing:1px}
+  .bz0{background:#ffb35a}.bz1{background:#5ab8ff}
+  .bz:disabled{opacity:.3}
+  .bz:active{transform:scale(.97)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row2 .btn{padding:12px;font-size:15px}
+  .modal1{position:fixed;inset:0;background:rgba(8,9,7,.92);display:none;align-items:flex-end;justify-content:center;z-index:30}
+  .modal1.show{display:flex}
+  .sheet1{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+  .sheet1 h3{font-family:"Bricolage Grotesque";font-size:24px;margin:0 0 6px}
+  .sheet1 p{color:#cfd4c7;margin:0 0 14px}
+  .sheet1 input{font-size:20px}
   .hidden{display:none!important}
 
   .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
@@ -95,10 +123,23 @@
 
   <section id="scrConfig">
     <h1>Jogo da <span>Dica</span></h1>
-    <p class="sub">Uma palavra de dica. Sete palavras pra acertar. Contra o relógio.</p>
+    <p class="sub" id="subTxt">Uma palavra de dica. Sete palavras pra acertar. Contra o relógio.</p>
+
+    <h2>Modo</h2>
+    <div class="seg" id="modeSeg">
+      <button class="opt" data-v="duplas"><b>Duplas</b><small>Vocês dão as dicas</small></button>
+      <button class="opt" data-v="solo"><b>1x1</b><small>O jogo dá as dicas</small></button>
+    </div>
 
     <h2>Partida</h2>
-    <div class="card">
+    <div class="card hidden" id="cardSolo">
+      <div class="stepper"><div class="lbl">Palavras na partida<small>as mesmas dicas para os dois</small></div>
+        <div class="ctrl"><button id="wMinus">−</button><span class="val" id="wVal">10</span><button id="wPlus">+</button></div></div>
+      <div class="sep"></div>
+      <div class="stepper"><div class="lbl">Tempo por dica<small>depois abre a próxima sozinha</small></div>
+        <div class="ctrl"><button id="cMinus">−</button><span class="val" id="cVal">8s</span><button id="cPlus">+</button></div></div>
+    </div>
+    <div class="card" id="cardDuo">
       <div class="stepper"><div class="lbl">Duplas<small>de 2 a 10</small></div>
         <div class="ctrl"><button id="dMinus">−</button><span class="val" id="dVal">2</span><button id="dPlus">+</button></div></div>
       <div class="sep"></div>
@@ -119,7 +160,17 @@
     </div>
 
     <h2>Regras</h2>
-    <div class="card">
+    <div class="card hidden" id="rulesSolo">
+      <ul class="rules">
+        <li>O celular fica no meio, entre os dois. O jogo sorteia uma palavra e mostra a <b>1ª dica</b>.</li>
+        <li>A cada poucos segundos abre mais uma dica sozinha, até 3. Os dois veem as mesmas dicas ao mesmo tempo.</li>
+        <li>Quem souber toca no seu botão <b>EU SEI!</b>. O tempo para e a pessoa digita a resposta.</li>
+        <li>Acertou na 1ª dica vale 3 pontos, na 2ª vale 2 e na 3ª vale 1.</li>
+        <li>Errou, fica fora daquela palavra e o outro continua tentando com mais dicas.</li>
+        <li>Pular troca a palavra sem contar. No fim, se der empate, vem uma palavra extra de desempate.</li>
+      </ul>
+    </div>
+    <div class="card" id="rulesDuo">
       <ul class="rules">
         <li>Cada carta tem 7 palavras. Quem dá a dica fala <b>uma palavra só</b> por vez.</li>
         <li>Não vale falar a própria palavra, parte dela, fazer gestos ou mímica.</li>
@@ -179,6 +230,28 @@
     <div class="words" id="eWords"></div>
   </section>
 
+  <section id="scrNames1" class="hidden">
+    <h1>Quem <span>joga?</span></h1>
+    <p class="sub">Um de cada lado do celular. O botão de cada um fica do seu lado.</p>
+    <div class="duos" id="names1"></div>
+  </section>
+
+  <section id="scrSolo" class="hidden">
+    <div class="vsbar"><div class="side a"><span id="sA"></span><b id="sAp">0</b></div><div class="mid" id="sProg"></div><div class="side b"><b id="sBp">0</b><span id="sB"></span></div></div>
+    <div class="cluebox">
+      <div class="lvl" id="sLvl"></div>
+      <div id="sClues"></div>
+      <div class="bar"><i id="sBar"></i></div>
+      <div class="left" id="sLeft"></div>
+    </div>
+  </section>
+
+  <section id="scrSoloEnd" class="hidden">
+    <h1 id="seTitle"></h1>
+    <p class="sub" id="seSub"></p>
+    <div class="score" id="seList"></div>
+  </section>
+
   <section id="scrFinal" class="hidden">
     <h1>Fim de <span>jogo</span></h1>
     <p class="sub" id="fSub"></p>
@@ -187,6 +260,7 @@
 </div>
 
 <div class="cta"><div class="in" id="cta"></div></div>
+<div class="modal1" id="modal1"><div class="sheet1" id="sheet1"></div></div>
 
 <script>
 /* ---------- PALAVRAS ---------- */
@@ -215,7 +289,7 @@ const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 let G=null; // {duos:[{a,b,pts}], turn, total}
 let T=null; // vez atual
 
-function show(id){["scrConfig","scrNames","scrDraw","scrGate","scrPlay","scrTurnEnd","scrFinal"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function show(id){["scrConfig","scrNames","scrDraw","scrGate","scrPlay","scrTurnEnd","scrFinal","scrNames1","scrSolo","scrSoloEnd"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
 function cta(btns){const c=$("cta");c.innerHTML="";btns.forEach(b=>{
   if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";c.appendChild(d);return}
   const el=document.createElement("button");el.className="btn"+(b.ghost?" ghost":"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;c.appendChild(el)})}
@@ -390,6 +464,169 @@ function goFinal(){
   $("fScore").innerHTML=scoreHtml(-1,true);
   cta([{t:"Jogar de novo (mesmas duplas)",f:()=>{G.duos.forEach(d=>d.pts=0);G.turn=0;goGate()}},{t:"Novo jogo",ghost:true,f:goConfig}]);
 }
+/* ---------- MODO 1x1: o jogo dá as dicas ---------- */
+// [palavra, dica 1 (mais vaga), dica 2, dica 3 (mais fácil)]
+const CLUES = {
+facil:[["casa","lar","teto","morar"],["carro","garagem","rodas","dirigir"],["gato","bigode","felino","miar"],["cachorro","coleira","latido","cão"],
+["sol","verão","calor","estrela"],["lua","noite","fases","satélite"],["praia","verão","areia","litoral"],["banana","amarela","cacho","macaco"],
+["pizza","forno","fatia","calabresa"],["café","manhã","xícara","expresso"],["bolo","fermento","cobertura","aniversário"],["sorvete","gelado","casquinha","sabores"],
+["geladeira","cozinha","frio","freezer"],["travesseiro","cama","fronha","dormir"],["celular","bolso","chamada","smartphone"],["livro","biblioteca","páginas","leitura"],
+["escola","uniforme","recreio","professor"],["médico","jaleco","consulta","receita"],["dente","boca","sorriso","dentista"],["espelho","vaidade","reflexo","imagem"],
+["óculos","lentes","armação","miopia"],["relógio","pulso","ponteiro","horas"],["chave","bolso","fechadura","porta"],["avião","aeroporto","asas","voo"],
+["bicicleta","pedal","guidão","ciclista"],["ponte","rio","travessia","viaduto"],["piscina","cloro","mergulho","nadar"],["peixe","aquário","escamas","anzol"],
+["galinha","poleiro","ovo","pintinho"],["vaca","fazenda","leite","mugir"],["elefante","África","marfim","tromba"],["girafa","savana","manchas","pescoço"],
+["coelho","cenoura","orelhas","Páscoa"],["borboleta","lagarta","casulo","asas"],["abelha","colmeia","ferrão","mel"],["violão","cordas","acorde","palheta"],
+["palhaço","circo","maquiagem","nariz"],["pipoca","cinema","milho","estourar"],["neve","inverno","branca","floco"],["fogo","fósforo","chama","queimar"],
+["tesoura","lâmina","cortar","papel"],["garrafa","tampa","gargalo","vidro"],["cenoura","laranja","legume","coelho"],["milho","espiga","pamonha","canjica"],
+["macarrão","massa","molho","espaguete"],["pijama","noite","dormir","camisola"],["balão","festa","encher","estourar"],["chocolate","cacau","barra","doce"],
+["televisão","novela","canal","controle"],["guitarra","rock","amplificador","cordas"]],
+medio:[["bússola","norte","agulha","orientação"],["farol","costa","navios","luz"],["pirâmide","Egito","faraó","triângulo"],["vulcão","erupção","cratera","lava"],
+["deserto","camelo","Saara","areia"],["tempestade","trovão","raios","temporal"],["terremoto","tremor","Richter","sismo"],["eclipse","sombra","Lua","Sol"],
+["foguete","NASA","lançamento","decolagem"],["telescópio","astronomia","lente","estrelas"],["envelope","selo","correio","carta"],["juiz","tribunal","martelo","sentença"],
+["detetive","pistas","lupa","investigação"],["tesouro","baú","mapa","pirata"],["âncora","navio","corrente","fundo"],["castelo","muralha","torre","rei"],
+["dragão","lenda","asas","fogo"],["fantasma","lençol","assombração","espírito"],["múmia","faixas","sarcófago","Egito"],["carnaval","fevereiro","fantasia","samba"],
+["passaporte","viagem","visto","embarque"],["museu","exposição","quadros","acervo"],["orquestra","maestro","violinos","sinfonia"],["medalha","pódio","ouro","campeão"],
+["goleiro","luvas","defesa","gol"],["vacina","agulha","braço","imunização"],["termômetro","febre","mercúrio","medir"],["soluço","susto","diafragma","involuntário"],
+["pesadelo","acordar","medo","sonho"],["saudade","ausência","lembrança","falta"],["ciúme","namoro","possessivo","inveja"],["coragem","herói","bravura","valentia"],
+["mentira","Pinóquio","enganar","falso"],["fofoca","vizinha","intriga","boato"],["labirinto","corredores","perdido","saída"],["xadrez","tabuleiro","rainha","xeque"],
+["loteria","sorteio","números","prêmio"],["horóscopo","zodíaco","astrologia","signo"],["fotografia","flash","câmera","retrato"],["senha","login","cadeado","segredo"],
+["elevador","prédio","botão","andar"],["martelo","prego","bater","ferramenta"],["calculadora","conta","números","matemática"],["cofre","combinação","dinheiro","segredo"],
+["zíper","jaqueta","dentes","fechar"],["gravata","terno","nó","pescoço"],["crepúsculo","entardecer","horizonte","poente"],["microfone","palco","voz","cantor"]],
+dificil:[["nostalgia","passado","lembrança","saudosismo"],["paradoxo","lógica","contradição","absurdo"],["utopia","ideal","perfeição","sonho"],["dilema","impasse","escolha","decisão"],
+["ironia","contrário","humor","sarcasmo"],["burocracia","repartição","carimbo","papelada"],["democracia","povo","eleição","voto"],["inflação","economia","aumento","preços"],
+["filosofia","Sócrates","pensamento","sabedoria"],["arqueologia","escavação","ruínas","fósseis"],["caligrafia","cursiva","escrita","letra"],["sotaque","região","pronúncia","fala"],
+["epílogo","livro","final","desfecho"],["protagonista","personagem","principal","herói"],["testamento","cartório","morte","herança"],["álibi","crime","suspeito","desculpa"],
+["fronteira","alfândega","país","limite"],["equador","hemisférios","latitude","linha"],["gravidade","maçã","queda","Newton"],["átomo","elétron","núcleo","partícula"],
+["fotossíntese","clorofila","planta","luz"],["fóssil","pedra","paleontologia","dinossauro"],["arquipélago","mar","conjunto","ilhas"],["península","Ibérica","cercada","terra"],
+["miragem","oásis","ilusão","deserto"],["aurora","polo","céu","boreal"],["ampulheta","vidro","areia","tempo"],["placebo","efeito","remédio","falso"],
+["diagnóstico","exame","doença","médico"],["quarentena","epidemia","dias","isolamento"],["adrenalina","emoção","susto","hormônio"],["empatia","outro","sentir","compreensão"],
+["procrastinação","amanhã","preguiça","adiar"],["altruísmo","próximo","ajuda","generosidade"],["renascimento","Itália","arte","Leonardo"],["mosaico","pedaços","azulejos","arte"],
+["catedral","gótica","bispo","igreja"],["hieróglifo","símbolos","Egito","escrita"],["pergaminho","rolo","antigo","manuscrito"],["enciclopédia","verbetes","volumes","conhecimento"],
+["amuleto","proteção","talismã","sorte"],["profecia","oráculo","previsão","futuro"],["epifania","súbita","revelação","insight"],["clímax","tensão","enredo","auge"],
+["reviravolta","enredo","virada","surpresa"],["suspense","Hitchcock","mistério","tensão"]]
+};
+const PKI = {"Bulbasaur":[1,"Planta/Venenoso"],"Ivysaur":[1,"Planta/Venenoso"],"Venusaur":[1,"Planta/Venenoso"],"Charmander":[1,"Fogo"],"Charmeleon":[1,"Fogo"],"Charizard":[1,"Fogo/Voador"],"Squirtle":[1,"Água"],"Wartortle":[1,"Água"],"Blastoise":[1,"Água"],"Caterpie":[1,"Inseto"],"Metapod":[1,"Inseto"],"Butterfree":[1,"Inseto/Voador"],"Weedle":[1,"Inseto/Venenoso"],"Kakuna":[1,"Inseto/Venenoso"],"Beedrill":[1,"Inseto/Venenoso"],"Pidgey":[1,"Normal/Voador"],"Pidgeotto":[1,"Normal/Voador"],"Pidgeot":[1,"Normal/Voador"],"Rattata":[1,"Normal"],"Raticate":[1,"Normal"],"Spearow":[1,"Normal/Voador"],"Fearow":[1,"Normal/Voador"],"Ekans":[1,"Venenoso"],"Arbok":[1,"Venenoso"],"Pikachu":[1,"Elétrico"],"Raichu":[1,"Elétrico"],"Sandshrew":[1,"Terrestre"],"Sandslash":[1,"Terrestre"],"Nidorina":[1,"Venenoso"],"Nidoqueen":[1,"Venenoso/Terrestre"],"Nidorino":[1,"Venenoso"],"Nidoking":[1,"Venenoso/Terrestre"],"Clefairy":[1,"Fada"],"Clefable":[1,"Fada"],"Vulpix":[1,"Fogo"],"Ninetales":[1,"Fogo"],"Jigglypuff":[1,"Normal/Fada"],"Wigglytuff":[1,"Normal/Fada"],"Zubat":[1,"Venenoso/Voador"],"Golbat":[1,"Venenoso/Voador"],"Oddish":[1,"Planta/Venenoso"],"Gloom":[1,"Planta/Venenoso"],"Vileplume":[1,"Planta/Venenoso"],"Paras":[1,"Inseto/Planta"],"Parasect":[1,"Inseto/Planta"],"Venonat":[1,"Inseto/Venenoso"],"Venomoth":[1,"Inseto/Venenoso"],"Diglett":[1,"Terrestre"],"Dugtrio":[1,"Terrestre"],"Meowth":[1,"Normal"],"Persian":[1,"Normal"],"Psyduck":[1,"Água"],"Golduck":[1,"Água"],"Mankey":[1,"Lutador"],"Primeape":[1,"Lutador"],"Growlithe":[1,"Fogo"],"Arcanine":[1,"Fogo"],"Poliwag":[1,"Água"],"Poliwhirl":[1,"Água"],"Poliwrath":[1,"Água/Lutador"],"Abra":[1,"Psíquico"],"Kadabra":[1,"Psíquico"],"Alakazam":[1,"Psíquico"],"Machop":[1,"Lutador"],"Machoke":[1,"Lutador"],"Machamp":[1,"Lutador"],"Bellsprout":[1,"Planta/Venenoso"],"Weepinbell":[1,"Planta/Venenoso"],"Victreebel":[1,"Planta/Venenoso"],"Tentacool":[1,"Água/Venenoso"],"Tentacruel":[1,"Água/Venenoso"],"Geodude":[1,"Pedra/Terrestre"],"Graveler":[1,"Pedra/Terrestre"],"Golem":[1,"Pedra/Terrestre"],"Ponyta":[1,"Fogo"],"Rapidash":[1,"Fogo"],"Slowpoke":[1,"Água/Psíquico"],"Slowbro":[1,"Água/Psíquico"],"Magnemite":[1,"Elétrico/Aço"],"Magneton":[1,"Elétrico/Aço"],"Doduo":[1,"Normal/Voador"],"Dodrio":[1,"Normal/Voador"],"Seel":[1,"Água"],"Dewgong":[1,"Água/Gelo"],"Grimer":[1,"Venenoso"],"Muk":[1,"Venenoso"],"Shellder":[1,"Água"],"Cloyster":[1,"Água/Gelo"],"Gastly":[1,"Fantasma/Venenoso"],"Haunter":[1,"Fantasma/Venenoso"],"Gengar":[1,"Fantasma/Venenoso"],"Onix":[1,"Pedra/Terrestre"],"Drowzee":[1,"Psíquico"],"Hypno":[1,"Psíquico"],"Krabby":[1,"Água"],"Kingler":[1,"Água"],"Voltorb":[1,"Elétrico"],"Electrode":[1,"Elétrico"],"Exeggcute":[1,"Planta/Psíquico"],"Exeggutor":[1,"Planta/Psíquico"],"Cubone":[1,"Terrestre"],"Marowak":[1,"Terrestre"],"Hitmonlee":[1,"Lutador"],"Hitmonchan":[1,"Lutador"],"Lickitung":[1,"Normal"],"Koffing":[1,"Venenoso"],"Weezing":[1,"Venenoso"],"Rhyhorn":[1,"Terrestre/Pedra"],"Rhydon":[1,"Terrestre/Pedra"],"Chansey":[1,"Normal"],"Tangela":[1,"Planta"],"Kangaskhan":[1,"Normal"],"Horsea":[1,"Água"],"Seadra":[1,"Água"],"Goldeen":[1,"Água"],"Seaking":[1,"Água"],"Staryu":[1,"Água"],"Starmie":[1,"Água/Psíquico"],"Scyther":[1,"Inseto/Voador"],"Jynx":[1,"Gelo/Psíquico"],"Electabuzz":[1,"Elétrico"],"Magmar":[1,"Fogo"],"Pinsir":[1,"Inseto"],"Tauros":[1,"Normal"],"Magikarp":[1,"Água"],"Gyarados":[1,"Água/Voador"],"Lapras":[1,"Água/Gelo"],"Ditto":[1,"Normal"],"Eevee":[1,"Normal"],"Vaporeon":[1,"Água"],"Jolteon":[1,"Elétrico"],"Flareon":[1,"Fogo"],"Porygon":[1,"Normal"],"Omanyte":[1,"Pedra/Água"],"Omastar":[1,"Pedra/Água"],"Kabuto":[1,"Pedra/Água"],"Kabutops":[1,"Pedra/Água"],"Aerodactyl":[1,"Pedra/Voador"],"Snorlax":[1,"Normal"],"Articuno":[1,"Gelo/Voador"],"Zapdos":[1,"Elétrico/Voador"],"Moltres":[1,"Fogo/Voador"],"Dratini":[1,"Dragão"],"Dragonair":[1,"Dragão"],"Dragonite":[1,"Dragão/Voador"],"Mewtwo":[1,"Psíquico"],"Mew":[1,"Psíquico"],"Chikorita":[2,"Planta"],"Bayleef":[2,"Planta"],"Meganium":[2,"Planta"],"Cyndaquil":[2,"Fogo"],"Quilava":[2,"Fogo"],"Typhlosion":[2,"Fogo"],"Totodile":[2,"Água"],"Croconaw":[2,"Água"],"Feraligatr":[2,"Água"],"Sentret":[2,"Normal"],"Furret":[2,"Normal"],"Hoothoot":[2,"Normal/Voador"],"Noctowl":[2,"Normal/Voador"],"Ledyba":[2,"Inseto/Voador"],"Ledian":[2,"Inseto/Voador"],"Spinarak":[2,"Inseto/Venenoso"],"Ariados":[2,"Inseto/Venenoso"],"Crobat":[2,"Venenoso/Voador"],"Chinchou":[2,"Água/Elétrico"],"Lanturn":[2,"Água/Elétrico"],"Pichu":[2,"Elétrico"],"Cleffa":[2,"Fada"],"Igglybuff":[2,"Normal/Fada"],"Togepi":[2,"Fada"],"Togetic":[2,"Fada/Voador"],"Natu":[2,"Psíquico/Voador"],"Xatu":[2,"Psíquico/Voador"],"Mareep":[2,"Elétrico"],"Flaaffy":[2,"Elétrico"],"Ampharos":[2,"Elétrico"],"Bellossom":[2,"Planta"],"Marill":[2,"Água/Fada"],"Azumarill":[2,"Água/Fada"],"Sudowoodo":[2,"Pedra"],"Politoed":[2,"Água"],"Hoppip":[2,"Planta/Voador"],"Skiploom":[2,"Planta/Voador"],"Jumpluff":[2,"Planta/Voador"],"Aipom":[2,"Normal"],"Sunkern":[2,"Planta"],"Sunflora":[2,"Planta"],"Yanma":[2,"Inseto/Voador"],"Wooper":[2,"Água/Terrestre"],"Quagsire":[2,"Água/Terrestre"],"Espeon":[2,"Psíquico"],"Umbreon":[2,"Sombrio"],"Murkrow":[2,"Sombrio/Voador"],"Slowking":[2,"Água/Psíquico"],"Misdreavus":[2,"Fantasma"],"Unown":[2,"Psíquico"],"Wobbuffet":[2,"Psíquico"],"Girafarig":[2,"Normal/Psíquico"],"Pineco":[2,"Inseto"],"Forretress":[2,"Inseto/Aço"],"Dunsparce":[2,"Normal"],"Gligar":[2,"Terrestre/Voador"],"Steelix":[2,"Aço/Terrestre"],"Snubbull":[2,"Fada"],"Granbull":[2,"Fada"],"Qwilfish":[2,"Água/Venenoso"],"Scizor":[2,"Inseto/Aço"],"Shuckle":[2,"Inseto/Pedra"],"Heracross":[2,"Inseto/Lutador"],"Sneasel":[2,"Sombrio/Gelo"],"Teddiursa":[2,"Normal"],"Ursaring":[2,"Normal"],"Slugma":[2,"Fogo"],"Magcargo":[2,"Fogo/Pedra"],"Swinub":[2,"Gelo/Terrestre"],"Piloswine":[2,"Gelo/Terrestre"],"Corsola":[2,"Água/Pedra"],"Remoraid":[2,"Água"],"Octillery":[2,"Água"],"Delibird":[2,"Gelo/Voador"],"Mantine":[2,"Água/Voador"],"Skarmory":[2,"Aço/Voador"],"Houndour":[2,"Sombrio/Fogo"],"Houndoom":[2,"Sombrio/Fogo"],"Kingdra":[2,"Água/Dragão"],"Phanpy":[2,"Terrestre"],"Donphan":[2,"Terrestre"],"Stantler":[2,"Normal"],"Smeargle":[2,"Normal"],"Tyrogue":[2,"Lutador"],"Hitmontop":[2,"Lutador"],"Smoochum":[2,"Gelo/Psíquico"],"Elekid":[2,"Elétrico"],"Magby":[2,"Fogo"],"Miltank":[2,"Normal"],"Blissey":[2,"Normal"],"Raikou":[2,"Elétrico"],"Entei":[2,"Fogo"],"Suicune":[2,"Água"],"Larvitar":[2,"Pedra/Terrestre"],"Pupitar":[2,"Pedra/Terrestre"],"Tyranitar":[2,"Pedra/Sombrio"],"Lugia":[2,"Psíquico/Voador"],"Celebi":[2,"Psíquico/Planta"],"Treecko":[3,"Planta"],"Grovyle":[3,"Planta"],"Sceptile":[3,"Planta"],"Torchic":[3,"Fogo"],"Combusken":[3,"Fogo/Lutador"],"Blaziken":[3,"Fogo/Lutador"],"Mudkip":[3,"Água"],"Marshtomp":[3,"Água/Terrestre"],"Swampert":[3,"Água/Terrestre"],"Poochyena":[3,"Sombrio"],"Mightyena":[3,"Sombrio"],"Zigzagoon":[3,"Normal"],"Linoone":[3,"Normal"],"Wurmple":[3,"Inseto"],"Silcoon":[3,"Inseto"],"Beautifly":[3,"Inseto/Voador"],"Cascoon":[3,"Inseto"],"Dustox":[3,"Inseto/Venenoso"],"Lotad":[3,"Água/Planta"],"Lombre":[3,"Água/Planta"],"Ludicolo":[3,"Água/Planta"],"Seedot":[3,"Planta"],"Nuzleaf":[3,"Planta/Sombrio"],"Shiftry":[3,"Planta/Sombrio"],"Taillow":[3,"Normal/Voador"],"Swellow":[3,"Normal/Voador"],"Wingull":[3,"Água/Voador"],"Pelipper":[3,"Água/Voador"],"Ralts":[3,"Psíquico/Fada"],"Kirlia":[3,"Psíquico/Fada"],"Gardevoir":[3,"Psíquico/Fada"],"Surskit":[3,"Inseto/Água"],"Masquerain":[3,"Inseto/Voador"],"Shroomish":[3,"Planta"],"Breloom":[3,"Planta/Lutador"],"Slakoth":[3,"Normal"],"Vigoroth":[3,"Normal"],"Slaking":[3,"Normal"],"Nincada":[3,"Inseto/Terrestre"],"Ninjask":[3,"Inseto/Voador"],"Shedinja":[3,"Inseto/Fantasma"],"Whismur":[3,"Normal"],"Loudred":[3,"Normal"],"Exploud":[3,"Normal"],"Makuhita":[3,"Lutador"],"Hariyama":[3,"Lutador"],"Azurill":[3,"Normal/Fada"],"Nosepass":[3,"Pedra"],"Skitty":[3,"Normal"],"Delcatty":[3,"Normal"],"Sableye":[3,"Sombrio/Fantasma"],"Mawile":[3,"Aço/Fada"],"Aron":[3,"Aço/Pedra"],"Lairon":[3,"Aço/Pedra"],"Aggron":[3,"Aço/Pedra"],"Meditite":[3,"Lutador/Psíquico"],"Medicham":[3,"Lutador/Psíquico"],"Electrike":[3,"Elétrico"],"Manectric":[3,"Elétrico"],"Plusle":[3,"Elétrico"],"Minun":[3,"Elétrico"],"Volbeat":[3,"Inseto"],"Illumise":[3,"Inseto"],"Roselia":[3,"Planta/Venenoso"],"Gulpin":[3,"Venenoso"],"Swalot":[3,"Venenoso"],"Carvanha":[3,"Água/Sombrio"],"Sharpedo":[3,"Água/Sombrio"],"Wailmer":[3,"Água"],"Wailord":[3,"Água"],"Numel":[3,"Fogo/Terrestre"],"Camerupt":[3,"Fogo/Terrestre"],"Torkoal":[3,"Fogo"],"Spoink":[3,"Psíquico"],"Grumpig":[3,"Psíquico"],"Spinda":[3,"Normal"],"Trapinch":[3,"Terrestre"],"Vibrava":[3,"Terrestre/Dragão"],"Flygon":[3,"Terrestre/Dragão"],"Cacnea":[3,"Planta"],"Cacturne":[3,"Planta/Sombrio"],"Swablu":[3,"Normal/Voador"],"Altaria":[3,"Dragão/Voador"],"Zangoose":[3,"Normal"],"Seviper":[3,"Venenoso"],"Lunatone":[3,"Pedra/Psíquico"],"Solrock":[3,"Pedra/Psíquico"],"Barboach":[3,"Água/Terrestre"],"Whiscash":[3,"Água/Terrestre"],"Corphish":[3,"Água"],"Crawdaunt":[3,"Água/Sombrio"],"Baltoy":[3,"Terrestre/Psíquico"],"Claydol":[3,"Terrestre/Psíquico"],"Lileep":[3,"Pedra/Planta"],"Cradily":[3,"Pedra/Planta"],"Anorith":[3,"Pedra/Inseto"],"Armaldo":[3,"Pedra/Inseto"],"Feebas":[3,"Água"],"Milotic":[3,"Água"],"Castform":[3,"Normal"],"Kecleon":[3,"Normal"],"Shuppet":[3,"Fantasma"],"Banette":[3,"Fantasma"],"Duskull":[3,"Fantasma"],"Dusclops":[3,"Fantasma"],"Tropius":[3,"Planta/Voador"],"Chimecho":[3,"Psíquico"],"Absol":[3,"Sombrio"],"Wynaut":[3,"Psíquico"],"Snorunt":[3,"Gelo"],"Glalie":[3,"Gelo"],"Spheal":[3,"Gelo/Água"],"Sealeo":[3,"Gelo/Água"],"Walrein":[3,"Gelo/Água"],"Clamperl":[3,"Água"],"Huntail":[3,"Água"],"Gorebyss":[3,"Água"],"Relicanth":[3,"Água/Pedra"],"Luvdisc":[3,"Água"],"Bagon":[3,"Dragão"],"Shelgon":[3,"Dragão"],"Salamence":[3,"Dragão/Voador"],"Beldum":[3,"Aço/Psíquico"],"Metang":[3,"Aço/Psíquico"],"Metagross":[3,"Aço/Psíquico"],"Regirock":[3,"Pedra"],"Regice":[3,"Gelo"],"Registeel":[3,"Aço"],"Latias":[3,"Dragão/Psíquico"],"Latios":[3,"Dragão/Psíquico"],"Kyogre":[3,"Água"],"Groudon":[3,"Terrestre"],"Rayquaza":[3,"Dragão/Voador"],"Jirachi":[3,"Aço/Psíquico"],"Deoxys":[3,"Psíquico"],"Turtwig":[4,"Planta"],"Grotle":[4,"Planta"],"Torterra":[4,"Planta/Terrestre"],"Chimchar":[4,"Fogo"],"Monferno":[4,"Fogo/Lutador"],"Infernape":[4,"Fogo/Lutador"],"Piplup":[4,"Água"],"Prinplup":[4,"Água"],"Empoleon":[4,"Água/Aço"],"Starly":[4,"Normal/Voador"],"Staravia":[4,"Normal/Voador"],"Staraptor":[4,"Normal/Voador"],"Bidoof":[4,"Normal"],"Bibarel":[4,"Normal/Água"],"Kricketot":[4,"Inseto"],"Kricketune":[4,"Inseto"],"Shinx":[4,"Elétrico"],"Luxio":[4,"Elétrico"],"Luxray":[4,"Elétrico"],"Budew":[4,"Planta/Venenoso"],"Roserade":[4,"Planta/Venenoso"],"Cranidos":[4,"Pedra"],"Rampardos":[4,"Pedra"],"Shieldon":[4,"Pedra/Aço"],"Bastiodon":[4,"Pedra/Aço"],"Burmy":[4,"Inseto"],"Wormadam":[4,"Inseto/Planta"],"Mothim":[4,"Inseto/Voador"],"Combee":[4,"Inseto/Voador"],"Vespiquen":[4,"Inseto/Voador"],"Pachirisu":[4,"Elétrico"],"Buizel":[4,"Água"],"Floatzel":[4,"Água"],"Cherubi":[4,"Planta"],"Cherrim":[4,"Planta"],"Shellos":[4,"Água"],"Gastrodon":[4,"Água/Terrestre"],"Ambipom":[4,"Normal"],"Drifloon":[4,"Fantasma/Voador"],"Drifblim":[4,"Fantasma/Voador"],"Buneary":[4,"Normal"],"Lopunny":[4,"Normal"],"Mismagius":[4,"Fantasma"],"Honchkrow":[4,"Sombrio/Voador"],"Glameow":[4,"Normal"],"Purugly":[4,"Normal"],"Chingling":[4,"Psíquico"],"Stunky":[4,"Venenoso/Sombrio"],"Skuntank":[4,"Venenoso/Sombrio"],"Bronzor":[4,"Aço/Psíquico"],"Bronzong":[4,"Aço/Psíquico"],"Bonsly":[4,"Pedra"],"Happiny":[4,"Normal"],"Chatot":[4,"Normal/Voador"],"Spiritomb":[4,"Fantasma/Sombrio"],"Gible":[4,"Dragão/Terrestre"],"Gabite":[4,"Dragão/Terrestre"],"Garchomp":[4,"Dragão/Terrestre"],"Munchlax":[4,"Normal"],"Riolu":[4,"Lutador"],"Lucario":[4,"Lutador/Aço"],"Hippopotas":[4,"Terrestre"],"Hippowdon":[4,"Terrestre"],"Skorupi":[4,"Venenoso/Inseto"],"Drapion":[4,"Venenoso/Sombrio"],"Croagunk":[4,"Venenoso/Lutador"],"Toxicroak":[4,"Venenoso/Lutador"],"Carnivine":[4,"Planta"],"Finneon":[4,"Água"],"Lumineon":[4,"Água"],"Mantyke":[4,"Água/Voador"],"Snover":[4,"Planta/Gelo"],"Abomasnow":[4,"Planta/Gelo"],"Weavile":[4,"Sombrio/Gelo"],"Magnezone":[4,"Elétrico/Aço"],"Lickilicky":[4,"Normal"],"Rhyperior":[4,"Terrestre/Pedra"],"Tangrowth":[4,"Planta"],"Electivire":[4,"Elétrico"],"Magmortar":[4,"Fogo"],"Togekiss":[4,"Fada/Voador"],"Yanmega":[4,"Inseto/Voador"],"Leafeon":[4,"Planta"],"Glaceon":[4,"Gelo"],"Gliscor":[4,"Terrestre/Voador"],"Mamoswine":[4,"Gelo/Terrestre"],"Gallade":[4,"Psíquico/Lutador"],"Probopass":[4,"Pedra/Aço"],"Dusknoir":[4,"Fantasma"],"Froslass":[4,"Gelo/Fantasma"],"Rotom":[4,"Elétrico/Fantasma"],"Uxie":[4,"Psíquico"],"Mesprit":[4,"Psíquico"],"Azelf":[4,"Psíquico"],"Dialga":[4,"Aço/Dragão"],"Palkia":[4,"Água/Dragão"],"Heatran":[4,"Fogo/Aço"],"Regigigas":[4,"Normal"],"Giratina":[4,"Fantasma/Dragão"],"Cresselia":[4,"Psíquico"],"Phione":[4,"Água"],"Manaphy":[4,"Água"],"Darkrai":[4,"Sombrio"],"Shaymin":[4,"Planta"],"Arceus":[4,"Normal"],"Victini":[5,"Psíquico/Fogo"],"Snivy":[5,"Planta"],"Servine":[5,"Planta"],"Serperior":[5,"Planta"],"Tepig":[5,"Fogo"],"Pignite":[5,"Fogo/Lutador"],"Emboar":[5,"Fogo/Lutador"],"Oshawott":[5,"Água"],"Dewott":[5,"Água"],"Samurott":[5,"Água"],"Patrat":[5,"Normal"],"Watchog":[5,"Normal"],"Lillipup":[5,"Normal"],"Herdier":[5,"Normal"],"Stoutland":[5,"Normal"],"Purrloin":[5,"Sombrio"],"Liepard":[5,"Sombrio"],"Pansage":[5,"Planta"],"Simisage":[5,"Planta"],"Pansear":[5,"Fogo"],"Simisear":[5,"Fogo"],"Panpour":[5,"Água"],"Simipour":[5,"Água"],"Munna":[5,"Psíquico"],"Musharna":[5,"Psíquico"],"Pidove":[5,"Normal/Voador"],"Tranquill":[5,"Normal/Voador"],"Unfezant":[5,"Normal/Voador"],"Blitzle":[5,"Elétrico"],"Zebstrika":[5,"Elétrico"],"Roggenrola":[5,"Pedra"],"Boldore":[5,"Pedra"],"Gigalith":[5,"Pedra"],"Woobat":[5,"Psíquico/Voador"],"Swoobat":[5,"Psíquico/Voador"],"Drilbur":[5,"Terrestre"],"Excadrill":[5,"Terrestre/Aço"],"Audino":[5,"Normal"],"Timburr":[5,"Lutador"],"Gurdurr":[5,"Lutador"],"Conkeldurr":[5,"Lutador"],"Tympole":[5,"Água"],"Palpitoad":[5,"Água/Terrestre"],"Seismitoad":[5,"Água/Terrestre"],"Throh":[5,"Lutador"],"Sawk":[5,"Lutador"],"Sewaddle":[5,"Inseto/Planta"],"Swadloon":[5,"Inseto/Planta"],"Leavanny":[5,"Inseto/Planta"],"Venipede":[5,"Inseto/Venenoso"],"Whirlipede":[5,"Inseto/Venenoso"],"Scolipede":[5,"Inseto/Venenoso"],"Cottonee":[5,"Planta/Fada"],"Whimsicott":[5,"Planta/Fada"],"Petilil":[5,"Planta"],"Lilligant":[5,"Planta"],"Basculin":[5,"Água"],"Sandile":[5,"Terrestre/Sombrio"],"Krokorok":[5,"Terrestre/Sombrio"],"Krookodile":[5,"Terrestre/Sombrio"],"Darumaka":[5,"Fogo"],"Darmanitan":[5,"Fogo"],"Maractus":[5,"Planta"],"Dwebble":[5,"Inseto/Pedra"],"Crustle":[5,"Inseto/Pedra"],"Scraggy":[5,"Sombrio/Lutador"],"Scrafty":[5,"Sombrio/Lutador"],"Sigilyph":[5,"Psíquico/Voador"],"Yamask":[5,"Fantasma"],"Cofagrigus":[5,"Fantasma"],"Tirtouga":[5,"Água/Pedra"],"Carracosta":[5,"Água/Pedra"],"Archen":[5,"Pedra/Voador"],"Archeops":[5,"Pedra/Voador"],"Trubbish":[5,"Venenoso"],"Garbodor":[5,"Venenoso"],"Zorua":[5,"Sombrio"],"Zoroark":[5,"Sombrio"],"Minccino":[5,"Normal"],"Cinccino":[5,"Normal"],"Gothita":[5,"Psíquico"],"Gothorita":[5,"Psíquico"],"Gothitelle":[5,"Psíquico"],"Solosis":[5,"Psíquico"],"Duosion":[5,"Psíquico"],"Reuniclus":[5,"Psíquico"],"Ducklett":[5,"Água/Voador"],"Swanna":[5,"Água/Voador"],"Vanillite":[5,"Gelo"],"Vanillish":[5,"Gelo"],"Vanilluxe":[5,"Gelo"],"Deerling":[5,"Normal/Planta"],"Sawsbuck":[5,"Normal/Planta"],"Emolga":[5,"Elétrico/Voador"],"Karrablast":[5,"Inseto"],"Escavalier":[5,"Inseto/Aço"],"Foongus":[5,"Planta/Venenoso"],"Amoonguss":[5,"Planta/Venenoso"],"Frillish":[5,"Água/Fantasma"],"Jellicent":[5,"Água/Fantasma"],"Alomomola":[5,"Água"],"Joltik":[5,"Inseto/Elétrico"],"Galvantula":[5,"Inseto/Elétrico"],"Ferroseed":[5,"Planta/Aço"],"Ferrothorn":[5,"Planta/Aço"],"Klink":[5,"Aço"],"Klang":[5,"Aço"],"Klinklang":[5,"Aço"],"Tynamo":[5,"Elétrico"],"Eelektrik":[5,"Elétrico"],"Eelektross":[5,"Elétrico"],"Elgyem":[5,"Psíquico"],"Beheeyem":[5,"Psíquico"],"Litwick":[5,"Fantasma/Fogo"],"Lampent":[5,"Fantasma/Fogo"],"Chandelure":[5,"Fantasma/Fogo"],"Axew":[5,"Dragão"],"Fraxure":[5,"Dragão"],"Haxorus":[5,"Dragão"],"Cubchoo":[5,"Gelo"],"Beartic":[5,"Gelo"],"Cryogonal":[5,"Gelo"],"Shelmet":[5,"Inseto"],"Accelgor":[5,"Inseto"],"Stunfisk":[5,"Terrestre/Elétrico"],"Mienfoo":[5,"Lutador"],"Mienshao":[5,"Lutador"],"Druddigon":[5,"Dragão"],"Golett":[5,"Terrestre/Fantasma"],"Golurk":[5,"Terrestre/Fantasma"],"Pawniard":[5,"Sombrio/Aço"],"Bisharp":[5,"Sombrio/Aço"],"Bouffalant":[5,"Normal"],"Rufflet":[5,"Normal/Voador"],"Braviary":[5,"Normal/Voador"],"Vullaby":[5,"Sombrio/Voador"],"Mandibuzz":[5,"Sombrio/Voador"],"Heatmor":[5,"Fogo"],"Durant":[5,"Inseto/Aço"],"Deino":[5,"Sombrio/Dragão"],"Zweilous":[5,"Sombrio/Dragão"],"Hydreigon":[5,"Sombrio/Dragão"],"Larvesta":[5,"Inseto/Fogo"],"Volcarona":[5,"Inseto/Fogo"],"Cobalion":[5,"Aço/Lutador"],"Terrakion":[5,"Pedra/Lutador"],"Virizion":[5,"Planta/Lutador"],"Tornadus":[5,"Voador"],"Thundurus":[5,"Elétrico/Voador"],"Reshiram":[5,"Dragão/Fogo"],"Zekrom":[5,"Dragão/Elétrico"],"Landorus":[5,"Terrestre/Voador"],"Kyurem":[5,"Dragão/Gelo"],"Keldeo":[5,"Água/Lutador"],"Meloetta":[5,"Normal/Psíquico"],"Genesect":[5,"Inseto/Aço"],"Chespin":[6,"Planta"],"Quilladin":[6,"Planta"],"Chesnaught":[6,"Planta/Lutador"],"Fennekin":[6,"Fogo"],"Braixen":[6,"Fogo"],"Delphox":[6,"Fogo/Psíquico"],"Froakie":[6,"Água"],"Frogadier":[6,"Água"],"Greninja":[6,"Água/Sombrio"],"Bunnelby":[6,"Normal"],"Diggersby":[6,"Normal/Terrestre"],"Fletchling":[6,"Normal/Voador"],"Fletchinder":[6,"Fogo/Voador"],"Talonflame":[6,"Fogo/Voador"],"Scatterbug":[6,"Inseto"],"Spewpa":[6,"Inseto"],"Vivillon":[6,"Inseto/Voador"],"Litleo":[6,"Fogo/Normal"],"Pyroar":[6,"Fogo/Normal"],"Flabébé":[6,"Fada"],"Floette":[6,"Fada"],"Florges":[6,"Fada"],"Skiddo":[6,"Planta"],"Gogoat":[6,"Planta"],"Pancham":[6,"Lutador"],"Pangoro":[6,"Lutador/Sombrio"],"Furfrou":[6,"Normal"],"Espurr":[6,"Psíquico"],"Meowstic":[6,"Psíquico"],"Honedge":[6,"Aço/Fantasma"],"Doublade":[6,"Aço/Fantasma"],"Aegislash":[6,"Aço/Fantasma"],"Spritzee":[6,"Fada"],"Aromatisse":[6,"Fada"],"Swirlix":[6,"Fada"],"Slurpuff":[6,"Fada"],"Inkay":[6,"Sombrio/Psíquico"],"Malamar":[6,"Sombrio/Psíquico"],"Binacle":[6,"Pedra/Água"],"Barbaracle":[6,"Pedra/Água"],"Skrelp":[6,"Venenoso/Água"],"Dragalge":[6,"Venenoso/Dragão"],"Clauncher":[6,"Água"],"Clawitzer":[6,"Água"],"Helioptile":[6,"Elétrico/Normal"],"Heliolisk":[6,"Elétrico/Normal"],"Tyrunt":[6,"Pedra/Dragão"],"Tyrantrum":[6,"Pedra/Dragão"],"Amaura":[6,"Pedra/Gelo"],"Aurorus":[6,"Pedra/Gelo"],"Sylveon":[6,"Fada"],"Hawlucha":[6,"Lutador/Voador"],"Dedenne":[6,"Elétrico/Fada"],"Carbink":[6,"Pedra/Fada"],"Goomy":[6,"Dragão"],"Sliggoo":[6,"Dragão"],"Goodra":[6,"Dragão"],"Klefki":[6,"Aço/Fada"],"Phantump":[6,"Fantasma/Planta"],"Trevenant":[6,"Fantasma/Planta"],"Pumpkaboo":[6,"Fantasma/Planta"],"Gourgeist":[6,"Fantasma/Planta"],"Bergmite":[6,"Gelo"],"Avalugg":[6,"Gelo"],"Noibat":[6,"Voador/Dragão"],"Noivern":[6,"Voador/Dragão"],"Xerneas":[6,"Fada"],"Yveltal":[6,"Sombrio/Voador"],"Zygarde":[6,"Dragão/Terrestre"],"Diancie":[6,"Pedra/Fada"],"Hoopa":[6,"Psíquico/Fantasma"],"Volcanion":[6,"Fogo/Água"],"Rowlet":[7,"Planta/Voador"],"Dartrix":[7,"Planta/Voador"],"Decidueye":[7,"Planta/Fantasma"],"Litten":[7,"Fogo"],"Torracat":[7,"Fogo"],"Incineroar":[7,"Fogo/Sombrio"],"Popplio":[7,"Água"],"Brionne":[7,"Água"],"Primarina":[7,"Água/Fada"],"Pikipek":[7,"Normal/Voador"],"Trumbeak":[7,"Normal/Voador"],"Toucannon":[7,"Normal/Voador"],"Yungoos":[7,"Normal"],"Gumshoos":[7,"Normal"],"Grubbin":[7,"Inseto"],"Charjabug":[7,"Inseto/Elétrico"],"Vikavolt":[7,"Inseto/Elétrico"],"Crabrawler":[7,"Lutador"],"Crabominable":[7,"Lutador/Gelo"],"Oricorio":[7,"Fogo/Voador"],"Cutiefly":[7,"Inseto/Fada"],"Ribombee":[7,"Inseto/Fada"],"Rockruff":[7,"Pedra"],"Lycanroc":[7,"Pedra"],"Wishiwashi":[7,"Água"],"Mareanie":[7,"Venenoso/Água"],"Toxapex":[7,"Venenoso/Água"],"Mudbray":[7,"Terrestre"],"Mudsdale":[7,"Terrestre"],"Dewpider":[7,"Água/Inseto"],"Araquanid":[7,"Água/Inseto"],"Fomantis":[7,"Planta"],"Lurantis":[7,"Planta"],"Morelull":[7,"Planta/Fada"],"Shiinotic":[7,"Planta/Fada"],"Salandit":[7,"Venenoso/Fogo"],"Salazzle":[7,"Venenoso/Fogo"],"Stufful":[7,"Normal/Lutador"],"Bewear":[7,"Normal/Lutador"],"Bounsweet":[7,"Planta"],"Steenee":[7,"Planta"],"Tsareena":[7,"Planta"],"Comfey":[7,"Fada"],"Oranguru":[7,"Normal/Psíquico"],"Passimian":[7,"Lutador"],"Wimpod":[7,"Inseto/Água"],"Golisopod":[7,"Inseto/Água"],"Sandygast":[7,"Fantasma/Terrestre"],"Palossand":[7,"Fantasma/Terrestre"],"Pyukumuku":[7,"Água"],"Silvally":[7,"Normal"],"Minior":[7,"Pedra/Voador"],"Komala":[7,"Normal"],"Turtonator":[7,"Fogo/Dragão"],"Togedemaru":[7,"Elétrico/Aço"],"Mimikyu":[7,"Fantasma/Fada"],"Bruxish":[7,"Água/Psíquico"],"Drampa":[7,"Normal/Dragão"],"Dhelmise":[7,"Fantasma/Planta"],"Cosmog":[7,"Psíquico"],"Cosmoem":[7,"Psíquico"],"Solgaleo":[7,"Psíquico/Aço"],"Lunala":[7,"Psíquico/Fantasma"],"Nihilego":[7,"Pedra/Venenoso"],"Buzzwole":[7,"Inseto/Lutador"],"Pheromosa":[7,"Inseto/Lutador"],"Xurkitree":[7,"Elétrico"],"Celesteela":[7,"Aço/Voador"],"Kartana":[7,"Planta/Aço"],"Guzzlord":[7,"Sombrio/Dragão"],"Necrozma":[7,"Psíquico"],"Magearna":[7,"Aço/Fada"],"Marshadow":[7,"Lutador/Fantasma"],"Poipole":[7,"Venenoso"],"Naganadel":[7,"Venenoso/Dragão"],"Stakataka":[7,"Pedra/Aço"],"Blacephalon":[7,"Fogo/Fantasma"],"Zeraora":[7,"Elétrico"],"Meltan":[7,"Aço"],"Melmetal":[7,"Aço"],"Grookey":[8,"Planta"],"Thwackey":[8,"Planta"],"Rillaboom":[8,"Planta"],"Scorbunny":[8,"Fogo"],"Raboot":[8,"Fogo"],"Cinderace":[8,"Fogo"],"Sobble":[8,"Água"],"Drizzile":[8,"Água"],"Inteleon":[8,"Água"],"Skwovet":[8,"Normal"],"Greedent":[8,"Normal"],"Rookidee":[8,"Voador"],"Corvisquire":[8,"Voador"],"Corviknight":[8,"Voador/Aço"],"Blipbug":[8,"Inseto"],"Dottler":[8,"Inseto/Psíquico"],"Orbeetle":[8,"Inseto/Psíquico"],"Nickit":[8,"Sombrio"],"Thievul":[8,"Sombrio"],"Gossifleur":[8,"Planta"],"Eldegoss":[8,"Planta"],"Wooloo":[8,"Normal"],"Dubwool":[8,"Normal"],"Chewtle":[8,"Água"],"Drednaw":[8,"Água/Pedra"],"Yamper":[8,"Elétrico"],"Boltund":[8,"Elétrico"],"Rolycoly":[8,"Pedra"],"Carkol":[8,"Pedra/Fogo"],"Coalossal":[8,"Pedra/Fogo"],"Applin":[8,"Planta/Dragão"],"Flapple":[8,"Planta/Dragão"],"Appletun":[8,"Planta/Dragão"],"Silicobra":[8,"Terrestre"],"Sandaconda":[8,"Terrestre"],"Cramorant":[8,"Voador/Água"],"Arrokuda":[8,"Água"],"Barraskewda":[8,"Água"],"Toxel":[8,"Elétrico/Venenoso"],"Toxtricity":[8,"Elétrico/Venenoso"],"Sizzlipede":[8,"Fogo/Inseto"],"Centiskorch":[8,"Fogo/Inseto"],"Clobbopus":[8,"Lutador"],"Grapploct":[8,"Lutador"],"Sinistea":[8,"Fantasma"],"Polteageist":[8,"Fantasma"],"Hatenna":[8,"Psíquico"],"Hattrem":[8,"Psíquico"],"Hatterene":[8,"Psíquico/Fada"],"Impidimp":[8,"Sombrio/Fada"],"Morgrem":[8,"Sombrio/Fada"],"Grimmsnarl":[8,"Sombrio/Fada"],"Obstagoon":[8,"Sombrio/Normal"],"Perrserker":[8,"Aço"],"Cursola":[8,"Fantasma"],"Runerigus":[8,"Terrestre/Fantasma"],"Milcery":[8,"Fada"],"Alcremie":[8,"Fada"],"Falinks":[8,"Lutador"],"Pincurchin":[8,"Elétrico"],"Snom":[8,"Gelo/Inseto"],"Frosmoth":[8,"Gelo/Inseto"],"Stonjourner":[8,"Pedra"],"Eiscue":[8,"Gelo"],"Indeedee":[8,"Psíquico/Normal"],"Morpeko":[8,"Elétrico/Sombrio"],"Cufant":[8,"Aço"],"Copperajah":[8,"Aço"],"Dracozolt":[8,"Elétrico/Dragão"],"Arctozolt":[8,"Elétrico/Gelo"],"Dracovish":[8,"Água/Dragão"],"Arctovish":[8,"Água/Gelo"],"Duraludon":[8,"Aço/Dragão"],"Dreepy":[8,"Dragão/Fantasma"],"Drakloak":[8,"Dragão/Fantasma"],"Dragapult":[8,"Dragão/Fantasma"],"Zacian":[8,"Fada"],"Zamazenta":[8,"Lutador"],"Eternatus":[8,"Venenoso/Dragão"],"Kubfu":[8,"Lutador"],"Urshifu":[8,"Lutador/Sombrio"],"Zarude":[8,"Sombrio/Planta"],"Regieleki":[8,"Elétrico"],"Regidrago":[8,"Dragão"],"Glastrier":[8,"Gelo"],"Spectrier":[8,"Fantasma"],"Calyrex":[8,"Psíquico/Planta"],"Wyrdeer":[8,"Normal/Psíquico"],"Kleavor":[8,"Inseto/Pedra"],"Ursaluna":[8,"Terrestre/Normal"],"Basculegion":[8,"Água/Fantasma"],"Sneasler":[8,"Lutador/Venenoso"],"Overqwil":[8,"Sombrio/Venenoso"],"Enamorus":[8,"Fada/Voador"],"Sprigatito":[9,"Planta"],"Floragato":[9,"Planta"],"Meowscarada":[9,"Planta/Sombrio"],"Fuecoco":[9,"Fogo"],"Crocalor":[9,"Fogo"],"Skeledirge":[9,"Fogo/Fantasma"],"Quaxly":[9,"Água"],"Quaxwell":[9,"Água"],"Quaquaval":[9,"Água/Lutador"],"Lechonk":[9,"Normal"],"Oinkologne":[9,"Normal"],"Tarountula":[9,"Inseto"],"Spidops":[9,"Inseto"],"Nymble":[9,"Inseto"],"Lokix":[9,"Inseto/Sombrio"],"Pawmi":[9,"Elétrico"],"Pawmo":[9,"Elétrico/Lutador"],"Pawmot":[9,"Elétrico/Lutador"],"Tandemaus":[9,"Normal"],"Maushold":[9,"Normal"],"Fidough":[9,"Fada"],"Dachsbun":[9,"Fada"],"Smoliv":[9,"Planta/Normal"],"Dolliv":[9,"Planta/Normal"],"Arboliva":[9,"Planta/Normal"],"Squawkabilly":[9,"Normal/Voador"],"Nacli":[9,"Pedra"],"Naclstack":[9,"Pedra"],"Garganacl":[9,"Pedra"],"Charcadet":[9,"Fogo"],"Armarouge":[9,"Fogo/Psíquico"],"Ceruledge":[9,"Fogo/Fantasma"],"Tadbulb":[9,"Elétrico"],"Bellibolt":[9,"Elétrico"],"Wattrel":[9,"Elétrico/Voador"],"Kilowattrel":[9,"Elétrico/Voador"],"Maschiff":[9,"Sombrio"],"Mabosstiff":[9,"Sombrio"],"Shroodle":[9,"Venenoso/Normal"],"Grafaiai":[9,"Venenoso/Normal"],"Bramblin":[9,"Planta/Fantasma"],"Brambleghast":[9,"Planta/Fantasma"],"Toedscool":[9,"Terrestre/Planta"],"Toedscruel":[9,"Terrestre/Planta"],"Klawf":[9,"Pedra"],"Capsakid":[9,"Planta"],"Scovillain":[9,"Planta/Fogo"],"Rellor":[9,"Inseto"],"Rabsca":[9,"Inseto/Psíquico"],"Flittle":[9,"Psíquico"],"Espathra":[9,"Psíquico"],"Tinkatink":[9,"Fada/Aço"],"Tinkatuff":[9,"Fada/Aço"],"Tinkaton":[9,"Fada/Aço"],"Wiglett":[9,"Água"],"Wugtrio":[9,"Água"],"Bombirdier":[9,"Voador/Sombrio"],"Finizen":[9,"Água"],"Palafin":[9,"Água"],"Varoom":[9,"Aço/Venenoso"],"Revavroom":[9,"Aço/Venenoso"],"Cyclizar":[9,"Dragão/Normal"],"Orthworm":[9,"Aço"],"Glimmet":[9,"Pedra/Venenoso"],"Glimmora":[9,"Pedra/Venenoso"],"Greavard":[9,"Fantasma"],"Houndstone":[9,"Fantasma"],"Flamigo":[9,"Voador/Lutador"],"Cetoddle":[9,"Gelo"],"Cetitan":[9,"Gelo"],"Veluza":[9,"Água/Psíquico"],"Dondozo":[9,"Água"],"Tatsugiri":[9,"Dragão/Água"],"Annihilape":[9,"Lutador/Fantasma"],"Clodsire":[9,"Venenoso/Terrestre"],"Farigiraf":[9,"Normal/Psíquico"],"Dudunsparce":[9,"Normal"],"Kingambit":[9,"Sombrio/Aço"],"Frigibax":[9,"Dragão/Gelo"],"Arctibax":[9,"Dragão/Gelo"],"Baxcalibur":[9,"Dragão/Gelo"],"Gimmighoul":[9,"Fantasma"],"Gholdengo":[9,"Aço/Fantasma"],"Koraidon":[9,"Lutador/Dragão"],"Miraidon":[9,"Elétrico/Dragão"],"Dipplin":[9,"Planta/Dragão"],"Poltchageist":[9,"Planta/Fantasma"],"Sinistcha":[9,"Planta/Fantasma"],"Okidogi":[9,"Venenoso/Lutador"],"Munkidori":[9,"Venenoso/Psíquico"],"Fezandipiti":[9,"Venenoso/Fada"],"Ogerpon":[9,"Planta"],"Archaludon":[9,"Aço/Dragão"],"Hydrapple":[9,"Planta/Dragão"],"Terapagos":[9,"Normal"],"Pecharunt":[9,"Venenoso/Fantasma"],"Browt":[10,"Planta"],"Pombon":[10,"Fogo"],"Gecqua":[10,"Água"]};
+const S1 = Object.assign({mode:"duplas",words:10,clueSec:8},store.get("cfg1",{}));
+const save1=()=>store.set("cfg1",S1);
+let used1=new Set(store.get("used1",[]));
+let O=null; // partida 1x1
+const normW=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+function levD(a,b){const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function matches(guess,word){const g=normW(guess),w=normW(word);if(!g)return false;if(g===w)return true;const tol=w.length>=9?2:w.length>=5?1:0;return levD(g,w)<=tol}
+function pool1(){
+  if(S.lvl==="pokemontodos")return Object.entries(PKI).map(([n,[g,t]])=>[n,`Geração ${g}`,`Tipo ${t}`,`Começa com "${n[0]}" · ${n.length} letras`]);
+  if(S.lvl==="misto")return [...CLUES.facil,...CLUES.medio,...CLUES.dificil];
+  return CLUES[S.lvl];
+}
+function pick1(){
+  const p=pool1();let fresh=p.filter(x=>!used1.has(x[0])&&!O.seen.has(x[0]));
+  if(!fresh.length){p.forEach(x=>used1.delete(x[0]));fresh=p.filter(x=>!O.seen.has(x[0]));if(!fresh.length)fresh=p}
+  const w=fresh[rnd(fresh.length)];used1.add(w[0]);O.seen.add(w[0]);store.set("used1",[...used1]);return w;
+}
+
+/* config: alterna entre os modos */
+function renderMode(){
+  const solo=S1.mode==="solo";
+  document.querySelectorAll("#modeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S1.mode));
+  $("cardDuo").classList.toggle("hidden",solo);$("rulesDuo").classList.toggle("hidden",solo);
+  $("cardSolo").classList.toggle("hidden",!solo);$("rulesSolo").classList.toggle("hidden",!solo);
+  $("subTxt").textContent=solo?"O jogo dá as dicas. Quem adivinhar primeiro leva.":"Uma palavra de dica. Sete palavras pra acertar. Contra o relógio.";
+  $("wVal").textContent=S1.words;$("wMinus").disabled=S1.words<=5;$("wPlus").disabled=S1.words>=30;
+  $("cVal").textContent=S1.clueSec+"s";$("cMinus").disabled=S1.clueSec<=5;$("cPlus").disabled=S1.clueSec>=20;
+  save1();
+}
+document.querySelectorAll("#modeSeg .opt").forEach(o=>o.onclick=()=>{S1.mode=o.dataset.v;renderMode()});
+$("wMinus").onclick=()=>{S1.words-=5;renderMode()};$("wPlus").onclick=()=>{S1.words+=5;renderMode()};
+$("cMinus").onclick=()=>{S1.clueSec-=1;renderMode()};$("cPlus").onclick=()=>{S1.clueSec+=1;renderMode()};
+const _goConfig=goConfig;
+goConfig=function(){_goConfig();renderMode();cta([{t:"Continuar",f:()=>S1.mode==="solo"?goNames1():goNames()}])};
+
+/* nomes */
+function goNames1(){
+  show("scrNames1");const box=$("names1");box.innerHTML="";
+  for(let i=0;i<2;i++){const inp=document.createElement("input");inp.maxLength=14;inp.placeholder=`Jogador ${i+1}`;
+    inp.onkeydown=e=>{if(e.key==="Enter"){const nx=box.children[i+1];nx?nx.focus():inp.blur()}};box.appendChild(inp)}
+  Turma.ligar(box);
+  cta([{err:""},{t:"Começar",f:()=>{
+    const n=[...box.children].map((x,i)=>x.value.trim()||`Jogador ${i+1}`);
+    if(n[0].toLowerCase()===n[1].toLowerCase()){$("err").textContent="Os nomes são iguais.";return}
+    save1();try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
+    O={names:n,pts:[0,0],hits:[0,0],total:S1.words,sec:S1.clueSec,n:0,seen:new Set(),tie:false};
+    nextWord1();
+  }},{t:"Voltar",ghost:true,f:goConfig}]);
+}
+
+/* rodada de uma palavra */
+function nextWord1(){
+  if(O.n>=O.total&&!O.tie){if(O.pts[0]===O.pts[1]){O.tie=true;}else return end1()}
+  if(O.tie&&O.pts[0]!==O.pts[1])return end1();
+  O.n++;
+  O.w=pick1();O.clue=1;O.out=[false,false];O.paused=false;O.left=O.sec;
+  show("scrSolo");render1();startClock1();
+}
+function startClock1(){clearInterval(O.iv);O.last=performance.now();O.iv=setInterval(tick1,100)}
+function tick1(){
+  if(O.paused)return;const now=performance.now();O.left-=(now-O.last)/1000;O.last=now;
+  if(O.left<=0){
+    if(O.clue<3){O.clue++;O.left=O.sec;beep(660,.12,.15);render1()}
+    else{clearInterval(O.iv);reveal1(null)}
+  }
+  $("sBar").style.width=Math.max(0,O.left/O.sec*100)+"%";
+  $("sLeft").textContent=O.clue<3?`próxima dica em ${Math.ceil(Math.max(0,O.left))}s`:`tempo final: ${Math.ceil(Math.max(0,O.left))}s`;
+}
+const VAL=[0,3,2,1];
+function render1(){
+  $("sA").textContent=O.names[0];$("sB").textContent=O.names[1];
+  $("sAp").textContent=O.pts[0];$("sBp").textContent=O.pts[1];
+  $("sProg").textContent=O.tie?"Desempate · morte súbita":`Palavra ${O.n} de ${O.total}`;
+  $("sLvl").textContent=`Dica ${O.clue} de 3 · vale ${VAL[O.clue]} ${VAL[O.clue]>1?"pontos":"ponto"}`;
+  $("sClues").innerHTML=O.w.slice(1,O.clue+1).map((c,i)=>`<div class="clue${i===O.clue-1?" new":""}"><span>${i+1}</span>${esc(c)}</div>`).join("")+
+    Array.from({length:3-O.clue},(_,i)=>`<div class="clue ghost"><span>${O.clue+i+1}</span>…</div>`).join("");
+  const c=$("cta");c.innerHTML=`<div class="buzz">${O.names.map((n,i)=>`<button class="bz bz${i}" data-i="${i}" ${O.out[i]?"disabled":""}><b>${esc(n)}</b><small>${O.out[i]?"fora desta palavra":"EU SEI!"}</small></button>`).join("")}</div>
+    <div class="row2"><button class="btn ghost" id="bSkip1">Pular palavra</button><button class="btn ghost" id="bEnd1">Encerrar</button></div>`;
+  c.querySelectorAll(".bz").forEach(b=>b.onclick=()=>buzz1(+b.dataset.i));
+  $("bSkip1").onclick=()=>armed("bSkip1","Pular palavra",()=>{clearInterval(O.iv);O.n--;nextWord1()});
+  $("bEnd1").onclick=()=>armed("bEnd1","Encerrar",()=>{clearInterval(O.iv);end1()});
+}
+function buzz1(i){
+  if(O.out[i]||O.paused)return;O.paused=true;beep(880,.15,.2);
+  sheet1(`<h3>${esc(O.names[i])}, qual é?</h3><p>Digite rápido. O tempo está parado.</p>
+    <input id="g1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Sua resposta">
+    <div class="row2" style="margin-top:12px"><button class="btn ghost" id="gGive">Desistir</button><button class="btn" id="gOk">Responder</button></div>`);
+  const inp=$("g1");setTimeout(()=>inp.focus(),50);
+  const go=()=>answer1(i,inp.value);
+  $("gOk").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+  $("gGive").onclick=()=>answer1(i,"");
+}
+function answer1(i,g){
+  if(matches(g,O.w[0])){
+    clearInterval(O.iv);const v=VAL[O.clue];O.pts[i]+=v;O.hits[i]++;beep(1046,.25,.2);
+    sheet1(`<h3 style="color:var(--accent)">✓ ${esc(O.names[i])} acertou! +${v}</h3><p>A palavra era <b>${esc(O.w[0])}</b>.</p><button class="btn" id="gNext">${O.n>=O.total&&!O.tie?"Ver resultado":"Próxima palavra"}</button>`);
+    $("gNext").onclick=()=>{closeSheet1();nextWord1()};
+  } else {
+    O.out[i]=true;beep(220,.25,.2);
+    const both=O.out[0]&&O.out[1];
+    sheet1(`<h3 style="color:var(--warn)">✗ ${g.trim()?`"${esc(g.trim())}" não é`:"Desistiu"}</h3><p>${esc(O.names[i])} está fora desta palavra.${both?"":` ${esc(O.names[1-i])} pode continuar tentando.`}</p><button class="btn" id="gCont">${both?"Ver a palavra":"Continuar"}</button>`);
+    $("gCont").onclick=()=>{closeSheet1();if(both){clearInterval(O.iv);reveal1(null)}else{O.paused=false;O.last=performance.now();render1()}};
+  }
+}
+function reveal1(){
+  sheet1(`<h3>Ninguém acertou</h3><p>A palavra era <b>${esc(O.w[0])}</b>.</p><button class="btn" id="gNext">${O.n>=O.total&&!O.tie?"Ver resultado":"Próxima palavra"}</button>`);
+  $("gNext").onclick=()=>{closeSheet1();nextWord1()};
+}
+function sheet1(h){$("sheet1").innerHTML=h;$("modal1").classList.add("show")}
+function closeSheet1(){$("modal1").classList.remove("show")}
+function end1(){
+  clearInterval(O.iv);show("scrSoloEnd");
+  const [a,b]=O.pts;const w=a===b?null:a>b?0:1;
+  $("seTitle").innerHTML=w===null?`Em<span>pate!</span>`:`${esc(O.names[w])} <span>venceu!</span>`;
+  $("seSub").textContent=`${O.n} ${O.n===1?"palavra":"palavras"} jogadas`;
+  $("seList").innerHTML=[0,1].map(i=>({i,p:O.pts[i]})).sort((x,y)=>y.p-x.p).map((x,k)=>`<div class="srow${x.p===Math.max(a,b)?" win":""}"><span class="pos">${k+1}º</span><span class="nm">${esc(O.names[x.i])} · ${O.hits[x.i]} ${O.hits[x.i]===1?"acerto":"acertos"}</span><span class="pts">${x.p}</span></div>`).join("");
+  cta([{t:"Jogar de novo",f:()=>{O={...O,pts:[0,0],hits:[0,0],n:0,seen:new Set(),tie:false};nextWord1()}},{t:"Novo jogo",ghost:true,f:goConfig}]);
+}
+
+
 goConfig();
 </script>
 <button class="homebtn" id="homeBtn">‹ Jogos</button>
