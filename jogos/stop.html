@@ -12,6 +12,8 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px}
   body{min-height:100vh;background:radial-gradient(600px 300px at 50% -80px, rgba(255,122,198,.16), transparent 70%), var(--bg)}
+  body.danger{animation:dng .5s infinite alternate}
+  @keyframes dng{to{background-color:#2a0d14}}
   .wrap{max-width:480px;margin:0 auto;padding:52px 18px 210px}
   h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:42px;letter-spacing:-1.5px;margin:4px 0 2px;text-align:center}
   h1 span{color:var(--accent)}
@@ -28,7 +30,7 @@
   .stepper .ctrl{display:flex;align-items:center;gap:12px}
   .stepper button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#2a202b;color:var(--text);font-size:22px;cursor:pointer}
   .stepper button:disabled{opacity:.3}
-  .stepper .val{font-family:"Bricolage Grotesque";font-size:24px;font-weight:800;min-width:52px;text-align:center}
+  .stepper .val{font-family:"Bricolage Grotesque";font-size:24px;font-weight:800;min-width:60px;text-align:center}
   .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
   .toggle .lbl{font-weight:600}.toggle small{display:block;color:var(--muted);font-weight:400;font-size:13px}
   .sw{width:50px;height:30px;border-radius:999px;background:#3a2e3b;position:relative;flex:none;transition:.2s}
@@ -49,6 +51,7 @@
   .btn.ghost{background:#2a202b;color:var(--text);border:1px solid var(--line);font-weight:600}
   .btn.ok{background:var(--ok);color:#03210f}
   .btn.bad{background:var(--bad);color:#2a0600}
+  .btn.stop{background:var(--bad);color:#fff;font-family:"Bricolage Grotesque";font-weight:800;font-size:34px;padding:22px;letter-spacing:1px}
   .err{color:var(--bad);font-size:14px;text-align:center;min-height:18px}
   .theme{text-align:center;padding:18px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
   .theme .lab{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1.5px}
@@ -66,21 +69,29 @@
   .who .n{font-family:"Bricolage Grotesque";font-weight:800;font-size:28px;word-break:break-word}
   .who .nx{color:var(--muted);font-size:13px;margin-top:4px}
   .letter{width:118px;height:118px;border-radius:26px;background:var(--accent);color:#2a0018;display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:78px;line-height:1;box-shadow:0 0 0 6px rgba(255,122,198,.15)}
+  .letter.big{width:190px;height:190px;font-size:130px;border-radius:40px;margin:14px auto 4px}
   .letter.pop{animation:pop .35s ease}
   @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
   .timer{margin-top:12px;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
   .timer i{display:block;height:100%;background:var(--accent);transition:width .1s linear}
   .timer.low i{background:var(--bad)}
   .tleft{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+  .bigclock{text-align:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:64px;letter-spacing:-2px;line-height:1;margin-top:10px}
+  .bigclock.low{color:var(--bad)}
   .said{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .said span{background:#2a202b;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
   .said span b{color:var(--accent);font-weight:700}
-  .wordrow{display:grid;grid-template-columns:1fr auto;gap:8px}
-  .mic{width:56px;border-radius:12px;border:1px solid var(--line);background:#2a202b;font-size:24px;cursor:pointer}
-  .mic.on{background:var(--accent);border-color:var(--accent);animation:pulse 1s infinite}
-  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,122,198,.2)}}
-  .micst{color:var(--muted);font-size:13px;min-height:0;margin-top:6px}
   .warn{color:var(--gold);font-size:13px;min-height:18px;margin-top:6px}
+  .listen{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .listen .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,122,198,.2)}}
+  .listen .tx{font-size:15px}
+  .listen .tx small{display:block;color:var(--muted);font-size:13px}
+  .toast{margin-top:12px;display:flex;align-items:center;gap:10px;background:rgba(90,209,154,.1);border:1px solid rgba(90,209,154,.4);border-radius:14px;padding:10px 12px;font-size:14px}
+  .toast b{color:var(--ok)}
+  .toast button{margin-left:auto;border:1px solid var(--line);background:#2a202b;color:var(--text);font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;cursor:pointer;flex:none}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .cols div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px}
   .win{text-align:center;padding:24px 16px;border-radius:22px;background:var(--card);border:1px solid var(--gold)}
   .win .ic{font-size:52px}.win .nm{font-family:"Bricolage Grotesque";font-weight:800;font-size:32px;color:var(--gold);margin-top:6px}
   .homebtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:20;border:1px solid rgba(255,255,255,.14);background:rgba(20,20,24,.75);backdrop-filter:blur(6px);color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
@@ -93,28 +104,41 @@
 
   <section id="scrConfig">
     <h1><span>Stop</span></h1>
-    <p class="sub">Sai um tema e uma letra. Fale uma palavra antes do tempo acabar.</p>
-    <h2>Tema</h2>
+    <p class="sub">Sai uma letra. Quem não tiver palavra, dança.</p>
+    <h2>Como jogar</h2>
+    <div class="seg" id="playSeg">
+      <button class="opt" data-v="falar"><b>Falando</b><small>Um por vez, em voz alta</small></button>
+      <button class="opt" data-v="papel"><b>No papel</b><small>Todos escrevem ao mesmo tempo</small></button>
+    </div>
+    <h2>Temas</h2>
     <div class="seg" id="modeSeg">
-      <button class="opt" data-v="livre"><b>Sortear tema</b><small>Um diferente a cada rodada</small></button>
-      <button class="opt" data-v="fechado"><b>Escolher temas</b><small>Sorteia só entre os marcados</small></button>
+      <button class="opt" data-v="livre"><b>Sortear</b><small>Entre todos os temas</small></button>
+      <button class="opt" data-v="fechado"><b>Escolher</b><small>Sorteia só entre os marcados</small></button>
     </div>
     <div id="themeBox" class="hidden"><div class="chips" id="chips"></div></div>
     <h2>Partida</h2>
     <div class="card">
-      <div class="stepper"><div class="lbl">Tempo para responder<small id="tInfo"></small></div>
-        <div class="ctrl"><button id="tMinus">−</button><span class="val" id="tVal">10s</span><button id="tPlus">+</button></div></div>
-      <div class="sep"></div>
+      <div id="cfgFalar">
+        <div class="stepper"><div class="lbl">Tempo para responder<small id="tInfo"></small></div>
+          <div class="ctrl"><button id="tMinus">−</button><span class="val" id="tVal">10s</span><button id="tPlus">+</button></div></div>
+        <div class="sep"></div>
+        <div class="toggle" id="vToggle"><div class="lbl">Microfone valida sozinho<small id="vInfo">o app ouve, confere a letra e passa a vez</small></div><div class="sw" id="vSw"></div></div>
+        <div class="sep"></div>
+      </div>
+      <div id="cfgPapel" class="hidden">
+        <div class="stepper"><div class="lbl">Tempo para escrever<small>ou até alguém apertar STOP</small></div>
+          <div class="ctrl"><button id="pMinus">−</button><span class="val" id="pVal">2:00</span><button id="pPlus">+</button></div></div>
+        <div class="sep"></div>
+        <div class="stepper"><div class="lbl">Colunas<small>temas para escrever no caderno</small></div>
+          <div class="ctrl"><button id="cMinus">−</button><span class="val" id="cVal">6</span><button id="cPlus">+</button></div></div>
+        <div class="sep"></div>
+      </div>
       <div class="toggle" id="hToggle"><div class="lbl">Letras difíceis<small>K, Q, W, X, Y e Z</small></div><div class="sw" id="hSw"></div></div>
+      <div class="sep"></div>
+      <div class="toggle" id="sToggle"><div class="lbl">Som de tensão<small>tique-taque que acelera no fim</small></div><div class="sw" id="sSw"></div></div>
     </div>
     <h2>Regras</h2>
-    <div class="card"><ul class="rules">
-      <li>A cada rodada sai um tema e a ordem dos jogadores é sorteada.</li>
-      <li>Na sua vez, sai uma letra. Fale uma palavra do tema que comece com ela.</li>
-      <li>As letras não se repetem até o alfabeto acabar. Aí ele recomeça.</li>
-      <li>Não vale repetir palavra que já foi dita na rodada. Dá pra anotar a palavra digitando ou pelo 🎤, e o jogo avisa se repetir.</li>
-      <li>Não soube, repetiu ou o tempo acabou: está fora da rodada. O último que sobrar vence.</li>
-    </ul></div>
+    <div class="card"><ul class="rules" id="rules"></ul></div>
   </section>
 
   <section id="scrNames" class="hidden">
@@ -137,9 +161,12 @@
       <div class="letter" id="tLetter"></div>
     </div>
     <div id="timerBox"><div class="timer" id="tBarW"><i id="tBar"></i></div><div class="tleft" id="tLeft"></div></div>
-    <h2>Anotar a palavra <span style="text-transform:none;font-weight:500">(opcional)</span></h2>
-    <div class="wordrow"><input id="word" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite ou toque no microfone"><button class="mic hidden" id="mic" aria-label="Falar a palavra">🎤</button></div>
-    <div class="micst" id="micSt"></div>
+    <div class="toast hidden" id="toast"></div>
+    <div class="listen hidden" id="listen"><div class="dot"></div><div class="tx" id="listenTx"></div></div>
+    <div id="manualBox">
+      <h2>Anotar a palavra <span style="text-transform:none;font-weight:500">(opcional)</span></h2>
+      <input id="word" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Para o jogo avisar se repetir">
+    </div>
     <div class="warn" id="warn"></div>
     <h2 id="saidH">Já foram ditas</h2>
     <div class="said" id="said"></div>
@@ -159,6 +186,30 @@
     <h2 id="eSaidH">Palavras da rodada</h2>
     <div class="said" id="eSaid"></div>
   </section>
+
+  <!-- MODO PAPEL -->
+  <section id="scrPaper" class="hidden">
+    <div class="theme"><div class="lab" id="ppLab"></div><div class="t">Letra</div></div>
+    <div class="letter big" id="ppLetter">?</div>
+    <div class="bigclock hidden" id="ppClock"></div>
+    <div class="timer hidden" id="ppBarW"><i id="ppBar"></i></div>
+    <p class="hint" id="ppHint" style="text-align:center"></p>
+    <h2>Colunas do caderno</h2>
+    <div class="cols" id="ppCols"></div>
+  </section>
+
+  <section id="scrPaperEnd" class="hidden">
+    <h1><span>STOP!</span></h1>
+    <p class="sub" id="peSub"></p>
+    <div class="letter big" id="peLetter"></div>
+    <h2>Hora de conferir</h2>
+    <div class="card"><ul class="rules">
+      <li>Cada um lê o que escreveu em cada coluna.</li>
+      <li>Palavra que só você escreveu vale 10. Repetida com alguém vale 5. Em branco ou errada vale 0.</li>
+    </ul></div>
+    <h2>Letras que já saíram</h2>
+    <div class="said" id="peUsed"></div>
+  </section>
 </div>
 <div class="cta"><div class="in" id="cta"></div></div>
 
@@ -166,7 +217,7 @@
 const THEMES=["Nomes de pessoas","Animais","Frutas","Cores","Países","Cidades brasileiras","Capitais do mundo","Objetos","Profissões","Comidas","Marcas","Filmes ou séries","Partes do corpo","Esportes","Instrumentos musicais","Times de futebol","Jogadores de futebol","Cantores ou bandas","Verbos","Adjetivos","Coisas da cozinha","Coisas da praia","Coisas do banheiro","Personagens de desenho","Super-heróis e vilões","Pokémon","Flores e plantas","Legumes e verduras","Carros (marcas ou modelos)","Bebidas","Doces e sobremesas","Comidas de festa","Coisas que voam","Aves","Insetos","Animais marinhos","Peças de roupa","Brinquedos e jogos","Material escolar","Coisas de escritório","Lugares da cidade","Apps e sites","Coisas que dão medo","Palavras em inglês","Hobbies","Coisas redondas","Novelas","Estados e cidades do mundo","Coisas que se compra no mercado","Meios de transporte"];
 const EASY="ABCDEFGHIJLMNOPRSTUV".split(""),HARD="KQWXYZ".split("");
 const store={get(k,d){try{const v=localStorage.getItem("st_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("st_"+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({mode:"livre",themes:[],time:10,hard:false,n:4},store.get("cfg",{}));
+const S=Object.assign({play:"falar",mode:"livre",themes:[],time:10,voice:true,paperTime:120,cols:6,hard:false,sound:true,n:4},store.get("cfg",{}));
 const save=()=>store.set("cfg",S);
 let usedThemes=new Set(store.get("usedThemes",[]));
 const $=id=>document.getElementById(id);
@@ -174,39 +225,128 @@ const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-let G=null,R=null;
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+let G=null,R=null,P=null;
 
-function show(id){["scrConfig","scrNames","scrRound","scrTurn","scrOut","scrEnd"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+function show(id){["scrConfig","scrNames","scrRound","scrTurn","scrOut","scrEnd","scrPaper","scrPaperEnd"].forEach(s=>$(s).classList.toggle("hidden",s!==id));document.body.classList.remove("danger");window.scrollTo(0,0)}
 function mk(b){const el=document.createElement("button");el.className="btn"+(b.cls?" "+b.cls:"");el.textContent=b.t;el.onclick=b.f;if(b.id)el.id=b.id;return el}
 function cta(btns){const c=$("cta");c.innerHTML="";btns.forEach(b=>{if(b.err!==undefined){const d=document.createElement("div");d.className="err";d.id="err";c.appendChild(d);return}
   if(b.row){const r=document.createElement("div");r.className="row2";b.row.forEach(x=>r.appendChild(mk(x)));c.appendChild(r);return}c.appendChild(mk(b))})}
 let armedId=null,armT=null;
 function armed(id,label,fn){if(armedId===id){clearTimeout(armT);armedId=null;fn();return}armedId=id;$(id).textContent="Confirmar?";clearTimeout(armT);armT=setTimeout(()=>{armedId=null;if($(id))$(id).textContent=label},3000)}
 (function(){let a=0,t;const b=$("homeBtn");b.onclick=()=>{if(a){location.href="index.html";return}a=1;b.textContent="Sair do jogo?";clearTimeout(t);t=setTimeout(()=>{a=0;b.textContent="‹ Jogos"},2500)}})();
+
+/* ---------- SOM ---------- */
 let audio=null;
 function initAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}}
-function beep(f,d,v=.2){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+function tone(f,d,v=.2,type="sine",slide){try{if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const Som={
+  tic(){tone(1500,.03,.12,"square")},
+  toc(){tone(900,.04,.12,"square")},
+  batida(){tone(70,.18,.5,"sine",40)},
+  alarme(){tone(440,.7,.25,"sawtooth",110)},
+  stop(){tone(880,.15,.3,"square");setTimeout(()=>tone(660,.15,.3,"square"),160);setTimeout(()=>tone(440,.5,.3,"square",220),320)},
+  ok(){tone(880,.1,.18);setTimeout(()=>tone(1320,.15,.18),90)},
+  erro(){tone(200,.35,.3,"sawtooth",90)},
+  letra(){tone(740,.12,.2)}
+};
+// Relógio de tensão: tique-taque a cada segundo, depois a cada meio segundo,
+// e na reta final tique a cada 1/4 de segundo com batida de coração e tela piscando.
+function tensao(left,total,st){
+  if(!S.sound)return;
+  const fim=Math.min(5,total*.34);
+  const passo=left<=fim?0.25:left<=fim*2?0.5:1;
+  const k=Math.floor(left/passo);
+  if(st.k===k)return;st.k=k;
+  if(left<=fim){if(k%2===0)Som.batida();Som.tic();document.body.classList.add("danger")}
+  else (k%2?Som.tic:Som.toc)();
+}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
-/* CONFIG */
+/* ---------- VOZ ---------- */
+// No app usa o reconhecimento de voz do Android; no navegador, o do Chrome.
+const Voz=(()=>{
+  const nat=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins.SpeechRecognition;
+  const Web=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let web=null,ativo=false,ok=null;
+  async function disponivel(){if(ok!==null)return ok;
+    if(nat){try{ok=(await nat.available()).available}catch(e){ok=false}}else ok=!!Web;return ok}
+  async function permissao(){
+    if(!nat)return true;
+    let p=await nat.checkPermissions();if(p.speechRecognition!=="granted")p=await nat.requestPermissions();
+    return p.speechRecognition==="granted";
+  }
+  async function ouvir(){ // uma escuta; devolve as opções reconhecidas (vazio se não entendeu, null se sem permissão)
+    if(nat){ativo=true;try{const r=await nat.start({language:"pt-BR",maxResults:5,partialResults:false,popup:false});return r.matches||[]}catch(e){return []}finally{ativo=false}}
+    return new Promise(res=>{
+      try{web=new Web();web.lang="pt-BR";web.interimResults=false;web.maxAlternatives=5}catch(e){return res([])}
+      let out=[];web.onresult=e=>{out=[...e.results[0]].map(a=>a.transcript)};
+      web.onerror=e=>{if(e.error==="not-allowed")out=null};
+      web.onend=()=>{ativo=false;res(out)};
+      ativo=true;try{web.start()}catch(e){ativo=false;res([])}
+    });
+  }
+  function parar(){try{if(nat)nat.stop();else if(web)web.stop()}catch(e){}ativo=false}
+  return {disponivel,permissao,ouvir,parar,get ativo(){return ativo}};
+})();
+
+/* ---------- CONFIG ---------- */
 function renderConfig(){
+  const papel=S.play==="papel";
+  document.querySelectorAll("#playSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.play));
   document.querySelectorAll("#modeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.v===S.mode));
+  $("cfgFalar").classList.toggle("hidden",papel);$("cfgPapel").classList.toggle("hidden",!papel);
   $("themeBox").classList.toggle("hidden",S.mode!=="fechado");
   const ch=$("chips");ch.innerHTML="";
   THEMES.forEach(t=>{const b=document.createElement("button");b.className="chip"+(S.themes.includes(t)?" on":"");b.textContent=t;
     b.onclick=()=>{S.themes=S.themes.includes(t)?S.themes.filter(x=>x!==t):[...S.themes,t];renderConfig()};ch.appendChild(b)});
   $("tVal").textContent=S.time?S.time+"s":"livre";$("tMinus").disabled=S.time<=0;$("tPlus").disabled=S.time>=30;
   $("tInfo").textContent=S.time?"acabou o tempo, está fora":"sem cronômetro, o grupo decide";
-  $("hSw").classList.toggle("on",S.hard);
+  $("pVal").textContent=mmss(S.paperTime);$("pMinus").disabled=S.paperTime<=30;$("pPlus").disabled=S.paperTime>=600;
+  $("cVal").textContent=S.cols;$("cMinus").disabled=S.cols<=3;$("cPlus").disabled=S.cols>=12;
+  $("vSw").classList.toggle("on",S.voice);
+  Voz.disponivel().then(ok=>{$("vToggle").style.opacity=ok?1:.45;$("vInfo").textContent=ok?"o app ouve, confere a letra e passa a vez":"reconhecimento de voz indisponível neste aparelho"});
+  $("hSw").classList.toggle("on",S.hard);$("sSw").classList.toggle("on",S.sound);
+  $("rules").innerHTML=(papel?[
+    "O app sorteia as colunas (temas) e a letra. Todo mundo escreve no caderno uma palavra por coluna com aquela letra.",
+    "O cronômetro corre. Quando <b>2 jogadores terminarem</b>, alguém aperta <b>STOP</b> e todos param na hora.",
+    "Depois conferem: palavra só sua vale 10, repetida vale 5, em branco ou errada vale 0.",
+    "As letras não repetem até o alfabeto acabar."
+  ]:[
+    "A cada rodada sai um tema e a ordem dos jogadores é sorteada.",
+    "Na sua vez, sai uma letra. Fale uma palavra do tema que comece com ela.",
+    "Com o microfone ligado, o app ouve, confere a letra e se a palavra já foi dita, e passa a vez sozinho. Se a palavra não for do tema, toque em <b>Não vale</b>.",
+    "As letras não se repetem até o alfabeto acabar. Aí ele recomeça.",
+    "Não soube, repetiu ou o tempo acabou: está fora. O último que sobrar vence."
+  ]).map(x=>`<li>${x}</li>`).join("");
   save();
 }
+document.querySelectorAll("#playSeg .opt").forEach(o=>o.onclick=()=>{S.play=o.dataset.v;renderConfig()});
 document.querySelectorAll("#modeSeg .opt").forEach(o=>o.onclick=()=>{S.mode=o.dataset.v;renderConfig()});
 $("tMinus").onclick=()=>{S.time=Math.max(0,S.time-5);renderConfig()};$("tPlus").onclick=()=>{S.time=Math.min(30,S.time+5);renderConfig()};
+$("pMinus").onclick=()=>{S.paperTime=Math.max(30,S.paperTime-30);renderConfig()};$("pPlus").onclick=()=>{S.paperTime=Math.min(600,S.paperTime+30);renderConfig()};
+$("cMinus").onclick=()=>{S.cols--;renderConfig()};$("cPlus").onclick=()=>{S.cols++;renderConfig()};
+$("vToggle").onclick=()=>{S.voice=!S.voice;renderConfig()};
 $("hToggle").onclick=()=>{S.hard=!S.hard;renderConfig()};
-function goConfig(){show("scrConfig");renderConfig();cta([{err:""},{t:"Continuar",f:()=>{
-  if(S.mode==="fechado"&&!S.themes.length){$("err").textContent="Marque pelo menos um tema.";return}goNames()}}])}
+$("sToggle").onclick=()=>{S.sound=!S.sound;renderConfig()};
+function goConfig(){stopAll();show("scrConfig");renderConfig();cta([{err:""},{t:"Continuar",f:()=>{
+  if(S.mode==="fechado"&&!S.themes.length){$("err").textContent="Marque pelo menos um tema.";return}
+  if(S.mode==="fechado"&&S.play==="papel"&&S.themes.length<3){$("err").textContent="Marque pelo menos 3 temas para as colunas.";return}
+  initAudio();if(S.play==="papel")startPaper();else goNames()}}])}
 
-/* NOMES */
+/* ---------- SORTEIOS ---------- */
+let bag=[];
+function drawLetter(){if(!bag.length)bag=shuffle(S.hard?[...EASY,...HARD]:EASY);return bag.pop()}
+function themePool(){return S.mode==="fechado"?S.themes:THEMES}
+function drawTheme(avoid){
+  const pool=themePool();
+  let fresh=pool.filter(t=>!usedThemes.has(t));if(!fresh.length){pool.forEach(t=>usedThemes.delete(t));fresh=pool.slice()}
+  if(avoid&&fresh.length>1)fresh=fresh.filter(t=>t!==avoid);
+  const t=fresh[rnd(fresh.length)];usedThemes.add(t);store.set("usedThemes",[...usedThemes]);return t;
+}
+
+/* ---------- MODO FALANDO ---------- */
 function goNames(){
   show("scrNames");const box=$("names");box.innerHTML="";
   for(let i=0;i<S.n;i++){const inp=document.createElement("input");inp.maxLength=16;inp.placeholder=`Jogador ${i+1}`;
@@ -215,148 +355,167 @@ function goNames(){
   $("addP").disabled=S.n>=20;$("remP").disabled=S.n<=2;
   $("addP").onclick=()=>{S.n=Math.min(20,S.n+1);save();goNames()};
   $("remP").onclick=()=>{S.n=Math.max(2,S.n-1);save();goNames()};
-  cta([{err:""},{t:"Começar",f:()=>{
+  cta([{err:""},{t:"Começar",f:async()=>{
     const names=[...box.querySelectorAll("input")].map((x,i)=>x.value.trim()||`Jogador ${i+1}`);
     const low=names.map(n=>n.toLowerCase());
     if(new Set(low).size!==low.length){$("err").textContent="Tem nomes repetidos.";return}
     initAudio();
-    G={names,wins:names.map(()=>0),round:0,bag:[]};newRound();
+    G={names,wins:names.map(()=>0),round:0,voice:false};
+    if(S.voice&&await Voz.disponivel())G.voice=await Voz.permissao().catch(()=>false);
+    newRound();
   }},{t:"Voltar",cls:"ghost",f:goConfig}]);
 }
-
-/* RODADA */
-function drawTheme(){
-  const pool=S.mode==="fechado"?S.themes:THEMES;
-  let fresh=pool.filter(t=>!usedThemes.has(t));if(!fresh.length){pool.forEach(t=>usedThemes.delete(t));fresh=pool.slice()}
-  if(R&&fresh.length>1)fresh=fresh.filter(t=>t!==R.theme);
-  const t=fresh[rnd(fresh.length)];usedThemes.add(t);store.set("usedThemes",[...usedThemes]);return t;
-}
-function drawLetter(){
-  if(!G.bag.length)G.bag=shuffle(S.hard?[...EASY,...HARD]:EASY);
-  return G.bag.pop();
-}
 function newRound(){
-  G.round++;
-  R={theme:drawTheme(),order:shuffle(G.names.map((_,i)=>i)),out:new Set(),said:[],pos:0};
+  stopAll();G.round++;
+  R={theme:drawTheme(R&&R.theme),order:shuffle(G.names.map((_,i)=>i)),out:new Set(),said:[],pos:0,turnId:0,last:null};
   show("scrRound");
   $("rLab").textContent=`Rodada ${G.round} · tema`;$("rTheme").textContent=R.theme;
   $("rOrder").innerHTML=R.order.map((i,k)=>`<div class="li"><span class="pos">${k+1}º</span><span class="nm">${esc(G.names[i])}</span></div>`).join("");
-  cta([{t:"Começar a rodada",f:()=>{initAudio();turn()}},{t:"Sortear outro tema",cls:"ghost",f:()=>{R.theme=drawTheme();$("rTheme").textContent=R.theme}}]);
+  cta([{t:"Começar a rodada",f:()=>{initAudio();turn()}},{t:"Sortear outro tema",cls:"ghost",f:()=>{R.theme=drawTheme(R.theme);$("rTheme").textContent=R.theme}}]);
 }
 const alive=()=>R.order.filter(i=>!R.out.has(i));
 function nextAlive(fromPos){for(let k=1;k<=R.order.length;k++){const p=(fromPos+k)%R.order.length;if(!R.out.has(R.order[p]))return p}return fromPos}
 let iv=null;
+function stopAll(){clearInterval(iv);if(P)clearInterval(P.iv);if(Voz.ativo)Voz.parar();if(R)R.turnId++;document.body.classList.remove("danger")}
 function turn(){
-  clearInterval(iv);
-  const who=R.order[R.pos];R.letter=drawLetter();
+  stopAll();
+  const id=++R.turnId;const who=R.order[R.pos];R.letter=drawLetter();
   show("scrTurn");
   $("tTheme").textContent=R.theme;$("tWho").textContent=G.names[who];
   const np=nextAlive(R.pos);$("tNext").textContent=alive().length>1?`depois: ${G.names[R.order[np]]}`:"";
   const L=$("tLetter");L.textContent=R.letter;L.classList.remove("pop");void L.offsetWidth;L.classList.add("pop");
-  beep(740,.12);vib(40);
+  Som.letra();vib(40);
   $("word").value="";$("warn").textContent="";
   $("saidH").classList.toggle("hidden",!R.said.length);
   $("said").innerHTML=R.said.map(s=>`<span><b>${esc(s.l)}</b> ${esc(s.w)}</span>`).join("");
+  // aviso da jogada anterior, com chance de contestar se não for do tema
+  const t=$("toast");
+  if(R.last){const l=R.last;t.classList.remove("hidden");t.innerHTML=`<span>${esc(G.names[l.who])}: <b>${esc(l.w)}</b> ✓</span><button id="naoVale">Não vale</button>`;
+    $("naoVale").onclick=()=>contest(l);setTimeout(()=>{if(R&&R.last===l){t.classList.add("hidden");R.last=null}},6000)}
+  else t.classList.add("hidden");
   $("timerBox").classList.toggle("hidden",!S.time);
-  if(S.time){R.end=performance.now()+S.time*1000;R.lastBeep=null;tick();iv=setInterval(tick,100)}
-  cta([{row:[{t:"✗ Não soube",cls:"bad",f:()=>eliminate(who,"não soube")},{t:"✓ Valeu",cls:"ok",f:()=>accept(who)}]},{t:"Encerrar rodada",cls:"ghost",id:"bEnd",f:()=>armed("bEnd","Encerrar rodada",()=>{clearInterval(iv);endRound(null)})}]);
+  $("listen").classList.toggle("hidden",!G.voice);$("manualBox").classList.toggle("hidden",G.voice);
+  if(S.time){R.end=performance.now()+S.time*1000;R.ts={};tick();iv=setInterval(tick,50)}
+  if(G.voice)escutar(id,who);
+  cta([{row:[{t:"✗ Não soube",cls:"bad",f:()=>eliminate(who,"não soube")},{t:"✓ Valeu",cls:"ok",f:()=>accept(who,$("word").value.trim())}]},{t:"Encerrar rodada",cls:"ghost",id:"bEnd",f:()=>armed("bEnd","Encerrar rodada",()=>{stopAll();endRound(null)})}]);
 }
 function tick(){
   const left=Math.max(0,(R.end-performance.now())/1000);
   $("tBar").style.width=(left/S.time*100)+"%";
-  const low=left<=3;$("tBarW").classList.toggle("low",low);
+  $("tBarW").classList.toggle("low",left<=3);
   $("tLeft").textContent=`${Math.ceil(left)}s`;
-  if(low&&left>0&&R.lastBeep!==Math.ceil(left)){R.lastBeep=Math.ceil(left);beep(520,.08,.12)}
-  if(left<=0){clearInterval(iv);eliminate(R.order[R.pos],"o tempo acabou")}
+  if(left>0)tensao(left,S.time,R.ts);
+  if(left<=0){clearInterval(iv);if(S.sound)Som.alarme();eliminate(R.order[R.pos],"o tempo acabou")}
+}
+// tira artigo do começo ("a banana" vira "banana")
+const limpa=s=>s.trim().replace(/^(o|a|os|as|um|uma|uns|umas)\s+/i,"").trim();
+async function escutar(id,who){
+  const tx=$("listenTx");
+  tx.innerHTML=`Ouvindo ${esc(G.names[who])}…<small>Fale uma palavra com ${R.letter}</small>`;
+  while(R&&R.turnId===id){
+    const ops=await Voz.ouvir();
+    if(!R||R.turnId!==id)return;
+    if(ops===null){G.voice=false;tx.innerHTML="Sem permissão para o microfone.<small>Use os botões.</small>";$("manualBox").classList.remove("hidden");return}
+    if(!ops.length){await new Promise(r=>setTimeout(r,120));continue}
+    const cands=ops.map(limpa).filter(Boolean);
+    const L=R.letter.toLowerCase();
+    const comLetra=cands.filter(c=>norm(c)[0]===L);
+    const nova=comLetra.find(c=>!R.said.some(s=>norm(s.w)===norm(c)));
+    if(nova){accept(who,nova.replace(/^./,c=>c.toUpperCase()));return}
+    if(comLetra.length){eliminate(who,`"${comLetra[0]}" já tinha sido dita`);return}
+    tx.innerHTML=`Ouvi "${esc(cands[0])}"…<small>Não começa com ${R.letter}. Fale de novo!</small>`;
+  }
 }
 $("word").oninput=()=>{
   const w=norm($("word").value);let msg="";
-  if(w){
-    if(R.said.some(s=>norm(s.w)===w))msg="⚠ Essa palavra já foi dita nesta rodada.";
-    else if(w[0]!==R.letter.toLowerCase())msg=`⚠ Não começa com ${R.letter}.`;
-  }
+  if(w){if(R.said.some(s=>norm(s.w)===w))msg="⚠ Essa palavra já foi dita nesta rodada.";else if(w[0]!==R.letter.toLowerCase())msg=`⚠ Não começa com ${R.letter}.`}
   $("warn").textContent=msg;
 };
-$("word").onkeydown=e=>{if(e.key==="Enter")accept(R.order[R.pos])};
-function accept(who){
-  if(Voz.ativo)Voz.parar();
-  const raw=$("word").value.trim();const w=norm(raw);
+$("word").onkeydown=e=>{if(e.key==="Enter")accept(R.order[R.pos],$("word").value.trim())};
+function accept(who,raw){
+  const w=norm(raw||"");
   if(w&&R.said.some(s=>norm(s.w)===w)){$("warn").textContent="⚠ Repetida! Toque em ✗ se o grupo concordar.";return}
-  clearInterval(iv);
-  if(raw)R.said.push({l:R.letter,w:raw});
-  beep(1046,.15);
+  stopAll();
+  if(raw){R.said.push({l:R.letter,w:raw,who});R.last={who,w:raw}}else R.last=null;
+  Som.ok();
   R.pos=nextAlive(R.pos);turn();
 }
+function contest(l){ // "Não vale": a palavra não era do tema, e quem falou sai
+  R.said=R.said.filter(s=>!(s.w===l.w&&s.who===l.who));R.last=null;$("toast").classList.add("hidden");
+  R.out.add(l.who);Som.erro();vib(250);
+  if(alive().length<=1){stopAll();return endRound(alive()[0])}
+  $("tNext").textContent=alive().length>1?`depois: ${G.names[R.order[nextAlive(R.pos)]]}`:"";
+}
 function eliminate(who,why){
-  if(Voz.ativo)Voz.parar();
-  clearInterval(iv);R.out.add(who);beep(220,.35,.25);vib(250);
-  const raw=$("word").value.trim();
+  stopAll();R.out.add(who);R.last=null;Som.erro();vib(250);
   if(alive().length<=1)return endRound(alive()[0]);
   show("scrOut");
   $("oTitle").innerHTML=`${esc(G.names[who])} <span>está fora</span>`;
   $("oSub").textContent=`Letra ${R.letter}: ${why}.`;
   $("oList").innerHTML=R.order.map(i=>`<div class="li${R.out.has(i)?" out":""}"><span class="nm">${esc(G.names[i])}</span></div>`).join("");
   const prev=R.pos;
-  cta([{t:"Próximo",f:()=>{R.pos=nextAlive(prev);turn()}},{t:"Desfazer (ele continua)",cls:"ghost",f:()=>{R.out.delete(who);R.pos=nextAlive(prev);turn()}}]);
+  cta([{t:"Próximo",f:()=>{R.pos=nextAlive(prev);turn()}},{t:"Desfazer (continua no jogo)",cls:"ghost",f:()=>{R.out.delete(who);R.pos=nextAlive(prev);turn()}}]);
 }
 function endRound(w){
-  clearInterval(iv);
-  if(w!==null&&w!==undefined)G.wins[w]++;
+  stopAll();
+  const has=w!==null&&w!==undefined;if(has)G.wins[w]++;
   show("scrEnd");
-  $("eLbl").textContent=w!==null&&w!==undefined?`Venceu a rodada de "${R.theme}"`:"Rodada encerrada";
-  $("eName").textContent=w!==null&&w!==undefined?G.names[w]:alive().map(i=>G.names[i]).join(", ");
+  $("eLbl").textContent=has?`Venceu a rodada de "${R.theme}"`:"Rodada encerrada";
+  $("eName").textContent=has?G.names[w]:alive().map(i=>G.names[i]).join(", ");
   const top=Math.max(...G.wins);
   $("eScore").innerHTML=G.names.map((n,i)=>({n,i,v:G.wins[i]})).sort((a,b)=>b.v-a.v).map((x,k)=>`<div class="li${x.v===top&&top>0?" win":""}"><span class="pos">${k+1}º</span><span class="nm">${esc(x.n)}</span><span class="v">${x.v}</span></div>`).join("");
   $("eSaidH").classList.toggle("hidden",!R.said.length);
   $("eSaid").innerHTML=R.said.map(s=>`<span><b>${esc(s.l)}</b> ${esc(s.w)}</span>`).join("");
   cta([{t:"Nova rodada (tema novo)",f:newRound},{t:"Novo jogo",cls:"ghost",f:goConfig}]);
 }
-/* MICROFONE: no app usa o reconhecimento de voz do Android; no navegador, o do Chrome. Sem nenhum dos dois, o botão some. */
-const Voz=(()=>{
-  const nat=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins.SpeechRecognition;
-  const Web=window.SpeechRecognition||window.webkitSpeechRecognition;
-  let web=null,ativo=false;
-  async function disponivel(){
-    if(nat){try{return (await nat.available()).available}catch(e){return false}}
-    return !!Web;
-  }
-  async function ouvir(){ // devolve as opções reconhecidas
-    if(nat){
-      let p=await nat.checkPermissions();
-      if(p.speechRecognition!=="granted")p=await nat.requestPermissions();
-      if(p.speechRecognition!=="granted")throw new Error("permissao");
-      ativo=true;
-      try{const r=await nat.start({language:"pt-BR",maxResults:5,partialResults:false,popup:false});return r.matches||[]}
-      finally{ativo=false}
-    }
-    return new Promise((ok,erro)=>{
-      web=new Web();web.lang="pt-BR";web.interimResults=false;web.maxAlternatives=5;
-      let res=[];
-      web.onresult=e=>{res=[...e.results[0]].map(a=>a.transcript)};
-      web.onerror=e=>erro(new Error(e.error==="not-allowed"?"permissao":e.error));
-      web.onend=()=>{ativo=false;ok(res)};
-      ativo=true;web.start();
-    });
-  }
-  function parar(){try{if(nat)nat.stop();else if(web)web.stop()}catch(e){}ativo=false}
-  return {disponivel,ouvir,parar,get ativo(){return ativo}};
-})();
-Voz.disponivel().then(ok=>{if(ok)$("mic").classList.remove("hidden")});
-$("mic").onclick=async()=>{
-  const b=$("mic"),st=$("micSt");
-  if(Voz.ativo){Voz.parar();return}
-  b.classList.add("on");st.textContent="Ouvindo… fale a palavra.";
-  try{
-    const ops=await Voz.ouvir();
-    if(!ops.length){st.textContent="Não entendi. Toque de novo ou digite.";return}
-    const L=R&&R.letter?R.letter.toLowerCase():"";
-    const melhor=ops.find(o=>norm(o)[0]===L)||ops[0];
-    $("word").value=melhor.trim().replace(/^./,c=>c.toUpperCase());
-    $("word").oninput();st.textContent="";
-  }catch(e){
-    st.textContent=e.message==="permissao"?"Sem permissão para o microfone. Libere nas configurações do celular.":"O microfone não funcionou. Digite a palavra.";
-  }finally{b.classList.remove("on")}
-};
+
+/* ---------- MODO PAPEL ---------- */
+function drawCols(){return shuffle(themePool()).slice(0,S.cols)}
+function renderCols(){$("ppCols").innerHTML=P.cols.map(c=>`<div>${esc(c)}</div>`).join("")}
+function startPaper(){P={round:0,cols:drawCols(),used:[],iv:null};paperRound()}
+function paperRound(){
+  stopAll();P.round++;P.letter=null;
+  show("scrPaper");
+  $("ppLab").textContent=`Rodada ${P.round}`;
+  $("ppLetter").textContent="?";
+  $("ppClock").classList.add("hidden");$("ppBarW").classList.add("hidden");
+  $("ppHint").textContent="Escrevam as colunas no caderno. Quando todos estiverem prontos, sorteiem a letra.";
+  renderCols();
+  cta([{t:"Sortear letra e começar",f:rollLetter},{t:"Sortear outras colunas",cls:"ghost",f:()=>{P.cols=drawCols();renderCols()}},{t:"Encerrar",cls:"ghost",id:"bPEnd",f:()=>armed("bPEnd","Encerrar",goConfig)}]);
+}
+function rollLetter(){
+  initAudio();cta([]);
+  const L=$("ppLetter"),final=drawLetter(),pool=S.hard?[...EASY,...HARD]:EASY;
+  let n=0;const total=14;
+  const spin=()=>{
+    if(n<total){L.textContent=pool[rnd(pool.length)];tone(500+n*40,.04,.12,"square");n++;setTimeout(spin,40+n*12);return}
+    L.textContent=final;L.classList.remove("pop");void L.offsetWidth;L.classList.add("pop");Som.letra();vib(60);
+    P.letter=final;P.used.push(final);startPaperClock();
+  };spin();
+}
+function startPaperClock(){
+  P.end=performance.now()+S.paperTime*1000;P.ts={};
+  $("ppClock").classList.remove("hidden");$("ppBarW").classList.remove("hidden");
+  $("ppHint").textContent="Quando 2 jogadores terminarem, apertem STOP!";
+  const reta=Math.min(30,S.paperTime/2); // o tique-taque só começa na reta final
+  const t=()=>{
+    const left=Math.max(0,(P.end-performance.now())/1000);
+    $("ppClock").textContent=mmss(Math.ceil(left));$("ppClock").classList.toggle("low",left<=10);
+    $("ppBar").style.width=(left/S.paperTime*100)+"%";$("ppBarW").classList.toggle("low",left<=10);
+    if(left>0&&left<=reta)tensao(left,reta*3,P.ts);
+    if(left<=0){clearInterval(P.iv);paperStop("O tempo acabou")}
+  };
+  t();P.iv=setInterval(t,50);
+  cta([{t:"STOP!",cls:"stop",f:()=>paperStop("Alguém apertou STOP")},{t:"Cancelar rodada",cls:"ghost",id:"bPCancel",f:()=>armed("bPCancel","Cancelar rodada",()=>{stopAll();bag.push(P.letter);P.used.pop();P.round--;paperRound()})}]);
+}
+function paperStop(why){
+  stopAll();Som.stop();vib([200,80,200]);
+  show("scrPaperEnd");
+  $("peSub").textContent=`${why}. Canetas no chão!`;
+  $("peLetter").textContent=P.letter;
+  $("peUsed").innerHTML=P.used.map(l=>`<span><b>${l}</b></span>`).join("");
+  cta([{t:"Próxima letra (mesmas colunas)",f:paperRound},{t:"Novas colunas",cls:"ghost",f:()=>{P.cols=drawCols();paperRound()}},{t:"Encerrar",cls:"ghost",f:goConfig}]);
+}
 goConfig();
 </script>
 </body>
